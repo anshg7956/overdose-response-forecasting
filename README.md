@@ -20,6 +20,16 @@ The included data and scripts regenerate the paper's main forecast table, all 1,
 | `results/reproduced/` | Generated locally by the reproduction script; ignored by Git. |
 | `docs/` | Paper-to-code map, study-area and typology-selection audits, data provenance, and reproducibility limits. |
 
+## Source data
+
+| Source | Direct link | What this repository uses |
+| --- | --- | --- |
+| Seattle Real Time Fire 911 Calls | [City of Seattle dataset](https://data.seattle.gov/Public-Safety/Seattle-Real-Time-Fire-911-Calls/kzjm-xkqj) | Overdose-response dispatches aggregated to tract and month. The public feed is updated, so a current download may differ from the July 24, 2026 snapshot used for the paper. |
+| 2022 Census Planning Database, tract level | [Official tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) | Eight study-specific fields from the 2016–2020 ACS estimates, included in `data/derived/acs_context_tract.csv`. |
+| 2025 TIGER/Line census tracts for Washington | [Official shapefile ZIP](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip) | Tract boundaries, included in `data/geometry/`. |
+
+The analysis-ready extracts are included in the repository; downloading these sources is optional for rerunning the paper results. See [data provenance](docs/DATA_PROVENANCE.md) for the dated Fire snapshot's hash, the Census source hash, and the reconstruction checks.
+
 ## Reproduce
 
 Use Python 3.11.5 on a machine with enough memory for the 1,000-resample typology analyses and six model fits. From the repository root:
