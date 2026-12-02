@@ -43,7 +43,29 @@ bash scripts/reproduce.sh
 
 The last command checks the regenerated values against the frozen paper outputs. To use an existing environment, set `PYTHON_BIN=/path/to/python` before the command. No API key is required for the included derived data. The full run can take several minutes on a laptop.
 
-The key output files are `results/reproduced/model_metrics.csv`, `results/reproduced/model_predictions.csv`, `results/reproduced/contextual_audit/`, and `results/reproduced/figures/`. See [PAPER_MAP.md](docs/PAPER_MAP.md) for each paper component.
+### Model fitting and evaluation
+
+After installing dependencies, run just the forecast comparison with:
+
+```bash
+PYTHONPATH=src python -m paper_repro.forecast
+```
+
+This command builds lagged and spatial features, fits CARE-EBM and both XGBoost models separately at each of the six held-out monthly origins, evaluates them alongside two persistence baselines, and writes `results/reproduced/model_predictions.csv` and `results/reproduced/model_metrics.csv`. The model settings and feature lists are in [`forecast.py`](src/paper_repro/forecast.py). The full `scripts/reproduce.sh` additionally runs the typologies, uncertainty and contextual audits, and figures; its final `scripts/verify.py` step compares regenerated numerical outputs with `results/frozen/`. Run `python scripts/verify.py` directly only after completing the full reproduction script.
+
+## Main forecast results
+
+The table shows selected metrics over 1,410 held-out tract-month predictions (235 tracts × January–June 2026). Lower MAE and RMSE are better; higher R², any-call PR-AUC, and BPR@10 are better. BPR@10 measures the calls captured by the ten highest-ranked tracts each month relative to the ten tracts with the most observed calls.
+
+| Model | MAE | RMSE | R² | Any-call PR-AUC | BPR@10 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| One-month persistence | 0.323 | 0.820 | 0.561 | 0.561 | 0.786 |
+| Three-month persistence | 0.308 | 0.726 | 0.655 | 0.676 | 0.834 |
+| XGBoost Poisson, expanded inputs | 0.290 | 0.642 | 0.731 | 0.780 | 0.872 |
+| XGBoost, four inputs | 0.329 | 0.737 | 0.645 | 0.775 | 0.848 |
+| CARE-EBM, additive | 0.330 | 0.660 | 0.715 | 0.768 | 0.882 |
+
+Values are rounded from the [frozen camera-ready metrics](results/frozen/model_metrics.csv), which also include BPR@5 and BPR@20. The commands above regenerate the full metric table and underlying predictions. Other outputs include `results/reproduced/contextual_audit/` and `results/reproduced/figures/`; see [PAPER_MAP.md](docs/PAPER_MAP.md) for each paper component.
 
 To independently check the included ACS extract against the full public Census file, download `pdb2022tr.csv` and run `python scripts/prepare_acs_context.py /path/to/pdb2022tr.csv`. The script verifies every included value; the full 174 MB source file is not committed. See [data provenance](docs/DATA_PROVENANCE.md) for the exact download and source hash.
 
