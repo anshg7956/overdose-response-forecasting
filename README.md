@@ -6,7 +6,7 @@ This is a research reproduction, not an operational prioritization system. The r
 
 ## Reproducibility status
 
-The included data and scripts regenerate the paper's main forecast table, all 1,410 held-out predictions, the 235 tract assignments for each typology, formal audit statistics, and uncertainty analysis. All eight committed ACS context fields were checked against the [official 2022 Planning Database tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) for every study tract and matched exactly. The verified source contains **2016–2020 ACS**, as stated in the paper. See [data provenance](docs/DATA_PROVENANCE.md) and the [derived-data dictionary](data/derived/README.md).
+The included data and scripts regenerate the paper's main forecast table, all 1,410 held-out predictions, the 235 tract assignments for each typology, their `k=2,...,8` cluster-count comparisons, formal audit statistics, and uncertainty analysis. All eight committed ACS context fields were checked against the [official 2022 Planning Database tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) for every study tract and matched exactly. The verified source contains **2016–2020 ACS**, as stated in the paper. See [data provenance](docs/DATA_PROVENANCE.md) and the [derived-data dictionary](data/derived/README.md).
 
 ## Contents
 
@@ -14,11 +14,11 @@ The included data and scripts regenerate the paper's main forecast table, all 1,
 | --- | --- |
 | `paper/` | Camera-ready PDF. The analysis and figure code is in `src/`. |
 | `src/paper_repro/` | Forecasting, development-period Poisson selection, both typologies, uncertainty, contextual audit, and figures. |
-| `data/derived/` | Study-area tract-month counts and the compact ACS context fields used by the final analysis. |
+| `data/derived/` | Study-area tract-month counts, compact ACS context fields, and a 261-tract inclusion ledger. |
 | `data/geometry/` | 2025 Census TIGER/Line Washington tract geometry used for assignment and Queen neighbors. |
 | `results/frozen/` | Camera-ready numerical outputs for comparison. |
 | `results/reproduced/` | Generated locally by the reproduction script; ignored by Git. |
-| `docs/` | Paper-to-code map, data provenance, and reproducibility limits. |
+| `docs/` | Paper-to-code map, study-area and typology-selection audits, data provenance, and reproducibility limits. |
 
 ## Reproduce
 
@@ -40,6 +40,8 @@ To independently check the included ACS extract against the full public Census f
 ## Data and scope
 
 The committed data are tract-level aggregates and a study-specific extract of ACS contextual indicators, not the entire Census Planning Database. The event-level Seattle Fire snapshot is deliberately absent. `scripts/prepare_fire_counts.py` can reconstruct the outcome aggregates from the versioned raw snapshot described in [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md). The public live feed may have changed since that snapshot. The included tract-month panel and ACS extract allow the reported analyses to run without a live download.
+
+**Study-area provenance:** The original code excluded 24 tracts under a “zero population” label, but the official Census file reports positive population in all 24. An earlier merge had filled missing ACS matches with zero. The released analysis retains the paper's 235 tracts; [the study-area audit](docs/STUDY_AREA.md) explains the historical rule, source evidence, and its limitation.
 
 This repository reproduces the reported four-feature forecast model, its 2026 evaluation, and the 2025 Poisson development selection. It does not independently reproduce the paper's earlier backward-elimination decision that led to those four features; see [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md). The paper's use restrictions and proposed shadow-mode protocol apply to any prospective use.
 

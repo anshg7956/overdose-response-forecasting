@@ -6,6 +6,7 @@ PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 "$PYTHON_BIN" -m paper_repro.acs_typology
 "$PYTHON_BIN" -m paper_repro.demand_typology
+"$PYTHON_BIN" -m paper_repro.typology_selection
 "$PYTHON_BIN" -m paper_repro.forecast
 "$PYTHON_BIN" -m paper_repro.select_poisson
 "$PYTHON_BIN" -m paper_repro.uncertainty

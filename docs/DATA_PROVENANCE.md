@@ -14,6 +14,8 @@ PYTHONPATH=src python scripts/prepare_fire_counts.py /path/to/Seattle_Real_Time_
 
 `data/geometry/` holds the five core files from the [2025 Washington census tract TIGER/Line release](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip). The shapefile's SHA-256 is `4b820e9bb21b5567460729cbb8974bf0fda8aca9ff88339fc0b526dbf5f01ea4`. The analyses use only the 235-tract operational footprint.
 
+The 261-tract Fire-service universe and historical exclusions are recorded in `data/derived/study_area_tracts.csv`. [STUDY_AREA.md](STUDY_AREA.md) explains why the original “zero population” label for 24 excluded tracts does not agree with the official Census data. `scripts/build_study_area_ledger.py` can rebuild this ledger from the dated Fire snapshot and official 2022 PDB.
+
 ## Socioeconomic context
 
 The seven socioeconomic indicators came from the **2022 Census Planning Database**, which contains **2016–2020 ACS five-year estimates**, as stated in the camera-ready paper and confirmed by the author. The [official 2022 Planning Database page](https://www.census.gov/topics/research/guidance/planning-databases/2022.html) documents that release.
@@ -32,4 +34,4 @@ The committed compact context file's SHA-256 is `b651263ec9f092b17d49de7d6b4b4ef
 
 ## Reproducibility boundary
 
-The committed derived panel is enough to reproduce the paper's final model comparison, typologies, uncertainty analysis, and contextual audit. It does not recreate every upstream data-quality decision from a fresh live feed. The 2025 Poisson tuning is rerun from the included panel. The earlier decision process that selected CARE-EBM's four features is described in the paper but is not independently rerun by this release; see [REPRODUCIBILITY_LIMITS.md](REPRODUCIBILITY_LIMITS.md).
+The committed derived panel is enough to reproduce the paper's final model comparison, typologies, their candidate cluster-count comparisons, uncertainty analysis, and contextual audit. It does not recreate every upstream data-quality decision from a fresh live feed. The 2025 Poisson tuning is rerun from the included panel. The earlier decision process that selected CARE-EBM's four features is described in the paper but is not independently rerun by this release; see [REPRODUCIBILITY_LIMITS.md](REPRODUCIBILITY_LIMITS.md).

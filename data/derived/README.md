@@ -17,3 +17,5 @@
 `fire_tract_month.csv` has 11,515 rows: the same 235 tracts for each month from June 2022 through June 2026. `fire_overdose_calls` is the monthly recorded Seattle Fire overdose-response dispatch count. `observed_in_merged_source` indicates whether the original merged file had an explicit row; absent rows were filled with zero for the complete panel. See `../../docs/DATA_PROVENANCE.md` for the exact raw snapshot, aggregation check, and source limitations.
 
 Neither ACS indicators nor typology labels are inputs to the forecast models.
+
+`study_area_tracts.csv` is a 261-row provenance ledger for the observed Fire-service tract universe. It records whether each tract is among the paper's 235, the step used by the historical project code to exclude it, official 2020 Census and 2016–2020 ACS population, completeness of the seven ACS typology indicators, and overdose-category Fire dispatch counts during July 2022–June 2026. The value `hardcoded_as_zero_population` is the **historical code label**, not a validated population classification. See [the study-area audit](../../docs/STUDY_AREA.md).

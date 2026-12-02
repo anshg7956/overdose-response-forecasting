@@ -3,11 +3,13 @@
 | Paper component | Code | Main output |
 | --- | --- | --- |
 | 235-tract panel; lagged and Queen-neighbor inputs | `src/paper_repro/forecast.py` | `results/reproduced/model_predictions.csv` |
+| Study-area construction audit: 261 Fire tracts, 24 historically labeled exclusions, two further exclusions | `scripts/build_study_area_ledger.py` | `data/derived/study_area_tracts.csv`, `docs/STUDY_AREA.md` |
 | Table 1: five model comparisons over January–June 2026 | `src/paper_repro/forecast.py` | `results/reproduced/model_metrics.csv` |
 | Appendix: 2025-only Poisson hyperparameter and calibration selection | `src/paper_repro/select_poisson.py` | `results/reproduced/poisson_2025_selection.csv` |
 | Figure 2: four additive CARE-EBM effects | `src/paper_repro/shape_and_audit_figures.py` | `results/reproduced/figures/figure2_additive_main_effects.png` |
 | Socioeconomic context typology, K=3 and bootstrap stability | `src/paper_repro/acs_typology.py` | `results/reproduced/acs_typology/` |
 | Demand trajectory typology, K=5 and sensitivity analyses | `src/paper_repro/demand_typology.py`, `demand_features.py` | `results/reproduced/demand_typology/` |
+| Candidate K=2–8 comparisons for the final ACS and demand representations | `src/paper_repro/typology_selection.py` | `results/reproduced/typology_selection/`, `docs/TYPOLOGY_SELECTION.md` |
 | Figure 3: socioeconomic × demand discordance | `src/paper_repro/discordance_figure.py` | `results/reproduced/figures/acs_k3_by_demand_k5_discordance_matrix.png` |
 | Figure 4 and appendix contextual panels | `src/paper_repro/cell_metrics.py`, `shape_and_audit_figures.py` | `results/reproduced/contextual_cells.csv`, `results/reproduced/figures/` |
 | Table 3 and appendix formal audit: 235 tract-level units, six-month means, 20,000 permutations and FDR | `src/paper_repro/contextual_audit.py` | `results/reproduced/contextual_audit/` |
