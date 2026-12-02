@@ -1,0 +1,48 @@
+# Interpretable forecasting of overdose-response demand
+
+Code and reproducibility material for **[“Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization”](paper/camera_ready.pdf),** accepted at the Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026. The study forecasts *recorded Seattle Fire overdose-response calls* for 235 census tracts at six monthly origins (January–June 2026). Its four-feature Capacity-Aware Response Estimation Explainable Boosting Machine (CARE-EBM) is evaluated alongside persistence rules and two XGBoost models. Separate socioeconomic and historical-demand typologies support a contextual audit; they are **not** forecasting inputs.
+
+This is a research reproduction, not an operational prioritization system. The ranked tracts describe recorded response demand, not overdose incidence, individual risk, or the effect of an intervention.
+
+## Reproducibility status
+
+The included data and scripts regenerate the paper's main forecast table, all 1,410 held-out predictions, the 235 tract assignments for each typology, formal audit statistics, and uncertainty analysis. All eight committed ACS context fields were checked against the [official 2022 Planning Database tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) for every study tract and matched exactly. The verified source contains **2016–2020 ACS**, as stated in the paper. See [data provenance](docs/DATA_PROVENANCE.md) and the [derived-data dictionary](data/derived/README.md).
+
+## Contents
+
+| Path | Purpose |
+| --- | --- |
+| `paper/` | Camera-ready PDF. The analysis and figure code is in `src/`. |
+| `src/paper_repro/` | Forecasting, development-period Poisson selection, both typologies, uncertainty, contextual audit, and figures. |
+| `data/derived/` | Study-area tract-month counts and the compact ACS context fields used by the final analysis. |
+| `data/geometry/` | 2025 Census TIGER/Line Washington tract geometry used for assignment and Queen neighbors. |
+| `results/frozen/` | Camera-ready numerical outputs for comparison. |
+| `results/reproduced/` | Generated locally by the reproduction script; ignored by Git. |
+| `docs/` | Paper-to-code map, data provenance, and reproducibility limits. |
+
+## Reproduce
+
+Use Python 3.11.5 on a machine with enough memory for the 1,000-resample typology analyses and six model fits. From the repository root:
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+bash scripts/reproduce.sh
+```
+
+The last command checks the regenerated values against the frozen paper outputs. To use an existing environment, set `PYTHON_BIN=/path/to/python` before the command. No API key is required for the included derived data. The full run can take several minutes on a laptop.
+
+The key output files are `results/reproduced/model_metrics.csv`, `results/reproduced/model_predictions.csv`, `results/reproduced/contextual_audit/`, and `results/reproduced/figures/`. See [PAPER_MAP.md](docs/PAPER_MAP.md) for each paper component.
+
+To independently check the included ACS extract against the full public Census file, download `pdb2022tr.csv` and run `python scripts/prepare_acs_context.py /path/to/pdb2022tr.csv`. The script verifies every included value; the full 174 MB source file is not committed. See [data provenance](docs/DATA_PROVENANCE.md) for the exact download and source hash.
+
+## Data and scope
+
+The committed data are tract-level aggregates and a study-specific extract of ACS contextual indicators, not the entire Census Planning Database. The event-level Seattle Fire snapshot is deliberately absent. `scripts/prepare_fire_counts.py` can reconstruct the outcome aggregates from the versioned raw snapshot described in [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md). The public live feed may have changed since that snapshot. The included tract-month panel and ACS extract allow the reported analyses to run without a live download.
+
+This repository reproduces the reported final configuration and the 2025 Poisson development selection. It does not establish the complete history of every earlier feature-selection iteration. The paper's use restrictions and proposed shadow-mode protocol apply to any prospective use.
+
+## Citation and reuse
+
+Use [CITATION.cff](CITATION.cff) to cite the paper. The analysis code in `src/` and `scripts/` is available under the [MIT License](LICENSE). That license does not cover the paper PDF, the Census and Seattle source data, or the Census geometry; consult the linked source pages and their terms for those materials. See [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md) for what the included inputs and scripts can and cannot reconstruct.

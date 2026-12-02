@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the paper."
+title: "Interpretable Forecasting of Overdose-Response Demand: Reproducibility Code"
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Ansh
+  - family-names: Jain
+    given-names: Gauri
+repository-code: "https://github.com/anshg7956/overdose-response-forecasting"
+preferred-citation:
+  type: conference-paper
+  title: "Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization"
+  authors:
+    - family-names: Gupta
+      given-names: Ansh
+    - family-names: Jain
+      given-names: Gauri
+  year: 2026
+  conference:
+    name: "Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026"
+  url: "https://github.com/anshg7956/overdose-response-forecasting/blob/main/paper/camera_ready.pdf"

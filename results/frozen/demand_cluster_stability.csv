@@ -1,0 +1,6 @@
+cluster,cluster_label,tract_count,mean_silhouette,negative_silhouette_tracts,negative_silhouette_pct_all_tracts,bootstrap_jaccard_mean,bootstrap_jaccard_lower_95,bootstrap_jaccard_upper_95
+1,No observed demand,84,1.0,0,0.0,1.0,1.0,1.0
+2,Sparse / intermittent demand,77,0.46889531552183356,0,0.0,0.9878464904562465,0.7402597402597403,1.0
+3,Recurrent lower / declining demand,28,0.3834812669864891,0,0.0,0.9044697032136153,0.6736011904761906,1.0
+4,Recurrent moderate / increasing demand,28,0.3305308567386276,0,0.0,0.8273929499528896,0.5327358490566038,1.0
+5,High-volume persistent demand,18,0.26103715844773456,1,0.425531914893617,0.7697164056941436,0.2777777777777778,1.0
