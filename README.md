@@ -41,7 +41,7 @@ To independently check the included ACS extract against the full public Census f
 
 The committed data are tract-level aggregates and a study-specific extract of ACS contextual indicators, not the entire Census Planning Database. The event-level Seattle Fire snapshot is deliberately absent. `scripts/prepare_fire_counts.py` can reconstruct the outcome aggregates from the versioned raw snapshot described in [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md). The public live feed may have changed since that snapshot. The included tract-month panel and ACS extract allow the reported analyses to run without a live download.
 
-This repository reproduces the reported final configuration and the 2025 Poisson development selection. It does not establish the complete history of every earlier feature-selection iteration. The paper's use restrictions and proposed shadow-mode protocol apply to any prospective use.
+This repository reproduces the reported four-feature forecast model, its 2026 evaluation, and the 2025 Poisson development selection. It does not independently reproduce the paper's earlier backward-elimination decision that led to those four features; see [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md). The paper's use restrictions and proposed shadow-mode protocol apply to any prospective use.
 
 ## Citation and reuse
 

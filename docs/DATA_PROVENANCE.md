@@ -32,4 +32,4 @@ The committed compact context file's SHA-256 is `b651263ec9f092b17d49de7d6b4b4ef
 
 ## Reproducibility boundary
 
-The committed derived panel is enough to reproduce the paper's final model comparison, typologies, uncertainty analysis, and contextual audit. It does not recreate every upstream data-quality decision from a fresh live feed. The 2025 Poisson tuning is rerun from the included panel; the entire historical four-feature selection path remains to be reconciled with earlier exploratory scripts. See [REPRODUCIBILITY_LIMITS.md](REPRODUCIBILITY_LIMITS.md).
+The committed derived panel is enough to reproduce the paper's final model comparison, typologies, uncertainty analysis, and contextual audit. It does not recreate every upstream data-quality decision from a fresh live feed. The 2025 Poisson tuning is rerun from the included panel. The earlier decision process that selected CARE-EBM's four features is described in the paper but is not independently rerun by this release; see [REPRODUCIBILITY_LIMITS.md](REPRODUCIBILITY_LIMITS.md).
