@@ -13,7 +13,7 @@ The included 259 tracts have **6,734** July 2022–June 2026 recorded Fire overd
 
 Earlier code removed 24 tracts under a “zero population” label, then two additional tracts without a legacy typology match. The official 2022 PDB shows **positive population in all 24** historically hardcoded tracts. A prejoined ACS file omitted them; a subsequent merge filled missing ACS values with zero. The “zero population” values were merge placeholders. Twenty-three of those 24 tracts are included in the corrected 259-tract cohort; the remaining one is GEOID 53033005303, which lacks the median income estimate. Of the two other legacy exclusions, GEOID 53033027702 is now included and GEOID 53033990100 is the truly zero-population tract.
 
-The ledger keeps historical_exclusion_step only as provenance. It is **not** the current exclusion rule. The current_exclusion_reason column and included_in_paper flag describe the revised study. The accepted 235-tract PDF remains in Git history, but its exclusion explanation and numerical results must not be cited as the current analysis.
+The ledger keeps historical_exclusion_step only as provenance. It is **not** the current exclusion rule. The current_exclusion_reason column and included_in_paper flag describe the revised study. The earlier accepted 235-tract PDF's exclusion explanation and numerical results must not be cited as the current analysis.
 
 ## Rebuild
 

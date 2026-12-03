@@ -1,5 +1,5 @@
 # Paper status
 
-This repository contains the **revised 259-tract BPR-guided analysis**, while the accepted 235-tract manuscript PDF is awaiting revision. The older PDF was removed from this working tree so readers cannot mistake its numbers or Fire-only feature specification for the code and frozen results here.
+This repository contains the **revised 259-tract BPR-guided analysis**. The final manuscript PDF will be added after the authors provide and approve it. No PDF is included in this release.
 
-The accepted manuscript is preserved in the repository history. Add the revised, author-approved camera-ready PDF here after its tables, figures, methods, and discussion have been updated and the final PDF has been inspected. Until then, use [the paper-to-code map](../docs/PAPER_MAP.md) and [frozen result assets](../results/frozen/) for the current analysis.
+The originally accepted manuscript reported an earlier 235-tract, Fire-only model. Its numbers and exclusion explanation should not be cited as this repository's current analysis. Until the final revised PDF is added, use [the paper-to-code map](../docs/PAPER_MAP.md) and [frozen result assets](../results/frozen/) to trace the revised results.
