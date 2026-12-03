@@ -1,7 +1,6 @@
 """Reproduce K=2..8 diagnostics for the paper's two final typologies.
 
-These are candidate-count comparisons for fixed, paper-specified feature
-representations. They do not rerun earlier feature-set exploration.
+These are candidate-count comparisons for the specified feature representations.
 """
 
 from __future__ import annotations
@@ -39,7 +38,7 @@ ACS_FEATURES = (
 
 
 def acs_candidates() -> pd.DataFrame:
-    """Match the original seven-variable, 100-draw K comparison."""
+    """Evaluate seven ACS variables with 100 bootstrap draws per K."""
     data = pd.read_csv(ACS, dtype={"GIDTR": str}).sort_values("GIDTR")
     assert len(data) == 259 and data.GIDTR.is_unique
     matrix = StandardScaler().fit_transform(data.loc[:, ACS_FEATURES])
@@ -63,7 +62,7 @@ def acs_candidates() -> pd.DataFrame:
 
 
 def demand_candidates() -> pd.DataFrame:
-    """Match the original final seven-feature, 1,000-draw K comparison."""
+    """Evaluate seven demand features with 1,000 bootstrap draws per K."""
     panel = pd.read_csv(FIRE, dtype={"GEOID": str})
     panel = panel.loc[
         ((panel.year > 2022) | ((panel.year == 2022) & (panel.month >= 7)))

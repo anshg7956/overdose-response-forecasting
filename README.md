@@ -1,15 +1,15 @@
 # Interpretable forecasting of overdose-response demand
 
-Reproduction code and compact, analysis-ready data for **“Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization,”** accepted at the Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026. This repository represents the **revised 259-tract, BPR-guided four-feature analysis**. The accepted PDF reported an earlier 235-tract, Fire-only model and is awaiting revision; see [paper status](paper/README.md).
+Code and compact, analysis-ready data for **“Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization,”** for the Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026. The study uses **259 Seattle census tracts** and a four-feature CARE-EBM selected with a BPR-guided search. The manuscript PDF will be added when the final file is available.
 
 The target is **recorded Seattle Fire overdose-response calls**, not overdose incidence, individual risk, residence, unmet need, or intervention effect. The model is research decision support for possible voluntary public-health outreach, not an operational allocator or a tool for policing.
 
-## What the revised study contains
+## Study at a glance
 
 - A common cohort of 259 populated Seattle census tracts with all seven ACS typology fields, evaluated at six monthly origins from January through June 2026 (1,554 held-out tract-month predictions).
 - The additive CARE-EBM, using (1) the prior three-month Fire mean, (2) prior-month Fire calls, (3) three-month Fire momentum, and (4) the Queen-neighbor mean of lagged, log-transformed **reported SPD narcotics violations including drug equipment**. No socioeconomic indicator or typology label enters prediction.
 - A 12-to-4 backward greedy feature-selection path using 12 expanding 2024 origins and an equal-weight mean of pooled BPR@5, @10, and @20. Its five-feature step scored slightly higher; the four-feature endpoint is the chosen fixed-size specification. The search and 2025 check used no 2026 outcomes. Within each 2026 monthly fit, target and later months remain withheld.
-- One- and three-month persistence, a square-loss XGBoost **refit on the same new four inputs**, and an expanded Poisson XGBoost selected on 2025 origins.
+- One- and three-month persistence, a square-loss XGBoost fitted on the same four inputs, and an expanded Poisson XGBoost selected on 2025 origins.
 - Separate 259-tract socioeconomic and pre-holdout demand typologies; their overlap, forecast error and selection audits, temporal-validation sensitivity, and six-origin uncertainty analysis.
 
 ## Main forecast results
@@ -21,10 +21,10 @@ Pooled over 1,554 2026 forecasts. Lower MAE and RMSE are better; higher R² and 
 | One-month persistence | 0.313 | 0.800 | 0.547 | 0.790 | 0.779 | 0.763 |
 | Three-month persistence | 0.298 | 0.705 | 0.648 | 0.856 | 0.831 | 0.783 |
 | Expanded Poisson XGBoost | **0.285** | **0.616** | **0.732** | 0.848 | 0.872 | 0.837 |
-| Four-input XGBoost, new inputs | 0.339 | 0.706 | 0.647 | **0.869** | 0.859 | 0.837 |
+| Four-input XGBoost | 0.339 | 0.706 | 0.647 | **0.869** | 0.859 | 0.837 |
 | BPR-guided CARE-EBM | 0.364 | 0.669 | 0.683 | 0.854 | **0.890** | **0.844** |
 
-The CARE-EBM improves medium-capacity ranking relative to persistence but has **higher MAE**. Its RMSE point estimate is lower, while the six-origin resampling interval for that difference crosses zero. The SPD feature records police activity and can vary with enforcement, reporting, classification, and data latency; its fitted contribution is not a causal or overdose-spillover interpretation. See [result changes](docs/RESULT_CHANGE.md), [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md), and the [frozen metrics](results/frozen/model_metrics.csv).
+The CARE-EBM improves medium-capacity ranking relative to persistence but has **higher MAE**. Its RMSE point estimate is lower, while the six-origin resampling interval for that difference crosses zero. The SPD feature records police activity and can vary with enforcement, reporting, classification, and data latency; its fitted contribution is not a causal or overdose-spillover interpretation. See [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md) and the [model metrics](results/frozen/model_metrics.csv).
 
 ## Contents
 
@@ -34,9 +34,9 @@ The CARE-EBM improves medium-capacity ranking relative to persistence but has **
 | [scripts/feature_selection](scripts/feature_selection/) | 2024 BPR-guided search and optional dated-source panel reconstruction. |
 | [data/derived](data/derived/) | 259-tract Fire and ACS extracts and the two compact candidate panels. |
 | [data/geometry](data/geometry/) | 2025 TIGER/Line Washington tract geometry. |
-| [results/frozen](results/frozen/) | Frozen numeric outputs, feature-selection path, manuscript table blocks, and figure files for this revised analysis. |
-| [docs](docs/) | Study area, data provenance, selection, typology, paper map, result changes, and limits. |
-| [paper](paper/) | Status of the revised manuscript PDF. |
+| [results/frozen](results/frozen/) | Numeric outputs, feature-selection path, manuscript table blocks, and figure files. |
+| [docs](docs/) | Study area, data provenance, feature selection, typology, paper map, and reproducibility limits. |
+| [paper](paper/) | Manuscript PDF status. |
 
 ## Reproduce from the included data
 

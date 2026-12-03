@@ -16,18 +16,18 @@ The outcome combines three Seattle Fire dispatch categories: Medic Response- Ove
 
     python scripts/prepare_fire_counts.py /path/to/Seattle_Real_Time_Fire_911_Calls_20260724.csv
 
-The observed_in_merged_source column records whether an earlier sparse merged file had a row. Its absence is **not** evidence of zero population or a true zero in Fire events. The dated raw Fire snapshot, not that sparse merge, verified the committed monthly Fire counts.
+Tract-months without an assigned dispatch in the dated source are recorded as zero in the aggregate. The committed monthly counts were checked against that source snapshot.
 
 ## SPD crime and arrest candidates
 
-The two SPD event files were assigned to the same 259 tract geometry. The committed [2024 selection panel](../data/derived/candidate_panel_259.csv) contains 259 × 43 months through December 2025; the [extended panel](../data/derived/bpr_candidate_panel_259_through_2026.csv) contains 259 × 49 months through June 2026. All pre-2026 extended rows match the strict selection panel. Their SHA-256 values are 1ef621e01f76f7989c4cd99dc351df4af378a8292c02c8f0fdfb85e2f423c026 and f62d2233ef7cd7be7ef3944adece9330793171b5b940922b6d65319ba61343f5, respectively.
+The two SPD event files were assigned to the same 259-tract geometry. The committed [feature-selection panel](../data/derived/candidate_panel_259.csv) contains 259 × 43 months through December 2025; the [forecast panel](../data/derived/bpr_candidate_panel_259_through_2026.csv) contains 259 × 49 months through June 2026. Their pre-2026 rows agree. Their SHA-256 values are 1ef621e01f76f7989c4cd99dc351df4af378a8292c02c8f0fdfb85e2f423c026 and f62d2233ef7cd7be7ef3944adece9330793171b5b940922b6d65319ba61343f5, respectively.
 
 The selected spatial feature is constructed as follows: count reported SPD narcotics violations, including drug equipment, by tract and month; apply log(1 + count) to each of the previous **three completed months**; average those transformed values within each tract; then take the row-standardized Queen-neighbor average on the 259-tract graph. It is not an overdose-response spatial lag. The three selected Fire features are likewise based on prior completed months. [build_candidate_panel.py](../scripts/feature_selection/build_candidate_panel.py) can rebuild both panels from matching dated SPD snapshots and the committed Fire aggregate. Both 11,137-row and 12,691-row outputs were checked against the committed panels.
 
     python scripts/feature_selection/build_candidate_panel.py --arrests /path/to/SPD_Arrest_Data_20260724.csv --crime /path/to/SPD_Crime_Data__2008-Present_20260724.csv --verify-committed
     python scripts/feature_selection/build_candidate_panel.py --arrests /path/to/SPD_Arrest_Data_20260724.csv --crime /path/to/SPD_Crime_Data__2008-Present_20260724.csv --through-2026 --verify-committed
 
-SPD crime counts measure **reported administrative activity**. Reporting, approval, classification, and policing practices can affect them. These files are dated snapshots, not historical month-end archives; the retrospective feature construction uses record dates, but cannot establish that every record had the same form at each historical forecast origin. A prospective use would require timestamped feed snapshots and latency monitoring.
+SPD crime counts measure **reported administrative activity**. Reporting, approval, classification, and policing practices can affect them. The feature construction uses record dates, but the dated files do not establish what the live feed displayed at each forecast origin. Prospective use would require timestamped feed snapshots and latency monitoring.
 
 ## Census context and geography
 

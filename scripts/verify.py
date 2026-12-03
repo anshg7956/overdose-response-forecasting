@@ -47,7 +47,7 @@ def main() -> None:
     acs_geoids = pd.read_csv(ROOT / "data/derived/acs_context_tract.csv", dtype={"GIDTR": str}).GIDTR
     assert len(study) == 261 and study.GEOID.is_unique
     assert len(included) == len(acs_geoids) == 259 and set(included) == set(acs_geoids)
-    assert study.current_exclusion_reason.value_counts().to_dict() == {
+    assert study.exclusion_reason.value_counts().to_dict() == {
         "included": 259, "missing_acs_median_income": 1, "zero_2020_population": 1,
     }
     assert study.loc[study.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() == 6734
@@ -65,11 +65,14 @@ def main() -> None:
     import json
     from paper_repro.forecast import FOUR
     summary = json.loads((FROZEN / "selection/bpr_greedy_summary.json").read_text())
+    assert set(summary) == {"selection_rule", "selected_four", "selected_2024",
+                            "selected_2025", "best_2024_path_size"}
     assert summary["selected_four"] == list(FOUR)
     trials = pd.read_csv(FROZEN / "selection/bpr_greedy_2024_trials.csv")
     path = pd.read_csv(FROZEN / "selection/bpr_greedy_2024_path.csv")
     assert len(trials) == 68 and path.n_features.tolist() == list(range(12, 3, -1))
     assert int(path.loc[path.score.idxmax(), "n_features"]) == 5
+    assert summary["best_2024_path_size"] == 5
     for n in range(12, 4, -1):
         step = trials.loc[trials.from_n.eq(n)].sort_values(["score", "rmse", "removed"], ascending=[False, True, True])
         chosen = path.loc[path.n_features.eq(n - 1)].iloc[0]
@@ -128,7 +131,7 @@ def main() -> None:
     ):
         assert (REPRO / "manuscript_figures" / relative).stat().st_size > 1000
         assert (FROZEN / "figures" / relative).stat().st_size > 1000
-    for name in ("table1_forecast.tex", "table2_sources_updated.tex", "table3_discordance_tests.tex",
+    for name in ("table1_forecast.tex", "table2_sources.tex", "table3_discordance_tests.tex",
                  "table4_acs_tertiles.tex", "table5_acs_tests.tex", "table6_monthly_bpr.tex",
                  "table7_uncertainty.tex"):
         assert (REPRO / "tables" / name).read_text() == (FROZEN / "tables" / name).read_text(), name

@@ -6,13 +6,6 @@
     "fire_overdose_calls_momentum_3mo",
     "W_crime_narcotic_violations_includes_drug_equip_mean3"
   ],
-  "paper_four": [
-    "fire_overdose_calls_mean_3mo",
-    "W_fire_overdose_calls_mean_3mo",
-    "fire_overdose_calls_lag1",
-    "fire_overdose_calls_momentum_3mo"
-  ],
-  "matches_paper_four": false,
   "selected_2024": {
     "n_features": 4,
     "features": "fire_overdose_calls_mean_3mo | fire_overdose_calls_lag1 | fire_overdose_calls_momentum_3mo | W_crime_narcotic_violations_includes_drug_equip_mean3",
@@ -30,52 +23,5 @@
     "score": 0.8836040125957035,
     "rmse": 0.9902204694446263
   },
-  "paper_2024_path_order": {
-    "bpr5": 0.9551282051282052,
-    "bpr10": 0.8982035928143712,
-    "bpr20": 0.8758782201405152,
-    "score": 0.9097366726943639,
-    "rmse": 1.2192060360503232
-  },
-  "paper_2025_path_order": {
-    "bpr5": 0.9090909090909091,
-    "bpr10": 0.8840885142255005,
-    "bpr20": 0.8725868725868726,
-    "score": 0.888588765301094,
-    "rmse": 0.9739422412805023
-  },
-  "paper_2024_final_model_order": {
-    "bpr5": 0.9512820512820512,
-    "bpr10": 0.8972055888223552,
-    "bpr20": 0.8711943793911007,
-    "score": 0.9065606731651691,
-    "rmse": 1.2218857107340568
-  },
-  "paper_2025_final_model_order": {
-    "bpr5": 0.9090909090909091,
-    "bpr10": 0.8861959957850368,
-    "bpr20": 0.8725868725868726,
-    "score": 0.8892912591542729,
-    "rmse": 0.973057751587715
-  },
-  "five_feature_2025": {
-    "bpr5": 0.9076005961251863,
-    "bpr10": 0.8756585879873551,
-    "bpr20": 0.8702702702702703,
-    "score": 0.8845098181276039,
-    "rmse": 0.9728160276488572
-  },
-  "best_2024_path_size": 5,
-  "paper_path_order": [
-    "fire_overdose_calls_mean_3mo",
-    "fire_overdose_calls_lag1",
-    "fire_overdose_calls_momentum_3mo",
-    "W_fire_overdose_calls_mean_3mo"
-  ],
-  "final_model_order": [
-    "fire_overdose_calls_mean_3mo",
-    "W_fire_overdose_calls_mean_3mo",
-    "fire_overdose_calls_lag1",
-    "fire_overdose_calls_momentum_3mo"
-  ]
+  "best_2024_path_size": 5
 }

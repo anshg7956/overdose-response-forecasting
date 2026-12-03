@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Compare random and temporally blocked EBM internal validation.
 
-The primary January--June 2026 rolling-origin evaluation remains unchanged.
-This sensitivity analysis refits the same interaction-free four-feature EBM at
+This sensitivity analysis fits the interaction-free four-feature EBM at
 each origin, but supplies explicit EBM bags in which the latest approximately
 15% of completed calendar months form one contiguous validation block and all
 earlier months form the training block.  The target month and all later months

@@ -1,8 +1,7 @@
-"""Rebuild 12 candidate predictors on the corrected 259-tract cohort.
+"""Build the 12 candidate predictors on the 259-tract study area.
 
-The SPD files are the same dated public snapshots used by the original master
-dataset. Event coordinates are reassigned to 2025 Census tracts, so the added
-tracts receive observed police counts rather than fabricated zeros.
+SPD event coordinates are assigned to 2025 Census tracts before monthly
+aggregation. The dated public snapshots are supplied by the user.
 """
 
 import argparse
@@ -43,7 +42,6 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--arrests", type=Path, required=True, help="Dated SPD Arrest Data CSV")
     parser.add_argument("--crime", type=Path, required=True, help="Dated SPD Crime Data CSV")
-    parser.add_argument("--master", type=Path, help="Optional historical sparse master for overlap checks")
     parser.add_argument("--through-2026", action="store_true", help="Include January-June 2026 for a separate forecast evaluation panel")
     parser.add_argument("--verify-committed", action="store_true", help="Compare all columns to the committed derived candidate panel")
     args = parser.parse_args()
@@ -106,15 +104,6 @@ def main() -> None:
         spatial.append(block)
     panel = panel.merge(pd.concat(spatial, ignore_index=True), on=["GEOID", "date"], validate="one_to_one")
     panel = panel.sort_values(["date", "GEOID"]).reset_index(drop=True)
-
-    if args.master:
-        # Historical master is sparse and is not the candidate-panel input.
-        master = pd.read_csv(args.master, dtype={"GEOID": str}, usecols=KEY + raw_cols)
-        check = panel[KEY + raw_cols].merge(master, on=KEY, suffixes=("_new", "_old"), how="inner")
-        print(f"Original master overlap: {len(check):,} tract-months")
-        for col in raw_cols:
-            diff = check[f"{col}_new"] - check[f"{col}_old"].fillna(0)
-            print(f"{col}: {int(diff.ne(0).sum()):,} mismatched rows; total difference {diff.sum():,.0f}")
 
     HERE.mkdir(parents=True, exist_ok=True)
     out = HERE / ("candidate_panel_259_through_2026.csv" if args.through_2026 else "candidate_panel_259.csv")

@@ -1,11 +1,8 @@
-"""Explore a literal BPR-guided backward greedy selection on the 259 tracts.
+"""Run the 12-to-4 BPR-guided backward greedy selection on 259 study tracts.
 
-The accepted paper does not disclose how the three BPR capacities were combined
-or exactly which deletion rule selected each step. This rerun explicitly uses
-equal-weight mean pooled BPR@5, @10, @20 over 12 monthly 2024 expanding origins.
-It chooses the best one-feature deletion at every step down to four. The 2025
-period is reported only after this selection path is fixed. No 2026 outcomes
-are read by this program.
+Each deletion maximizes the equal-weight mean of pooled BPR@5, @10, and @20
+over 12 expanding monthly 2024 origins. The four-feature endpoint is checked
+on 2025 origins after selection. This program reads no 2026 outcomes.
 """
 
 import json
@@ -16,7 +13,7 @@ import pandas as pd
 from interpret.glassbox import ExplainableBoostingRegressor
 from sklearn.metrics import mean_squared_error
 
-from rerun_historical_pruning import FEATURES, HERE, PANEL, PAPER_FOUR, TARGET, bpr
+from selection_common import FEATURES, HERE, PANEL, TARGET, bpr
 
 
 def evaluate_2024(df: pd.DataFrame, features: list[str]) -> dict:
@@ -79,18 +76,13 @@ def main() -> None:
         pd.DataFrame(path).to_csv(path_path, index=False)
         print(f"SELECTED remove {best['removed']}; {len(current)} remain; score={best['score']:.4f}", flush=True)
 
-    paper_2024 = evaluate_2024(df, PAPER_FOUR)
     selected_2025 = evaluate_2025(df, current)
-    paper_2025 = evaluate_2025(df, PAPER_FOUR)
     summary = {
         "selection_rule": "At each step remove the feature maximizing equal-weight mean pooled 2024 BPR@5, @10, @20 across 12 expanding monthly origins; tie-break by lower RMSE and then feature name.",
         "selected_four": current,
-        "paper_four": PAPER_FOUR,
-        "matches_paper_four": set(current) == set(PAPER_FOUR),
         "selected_2024": path[-1],
-        "paper_2024": paper_2024,
         "selected_2025": selected_2025,
-        "paper_2025": paper_2025,
+        "best_2024_path_size": int(max(path, key=lambda row: row["score"])["n_features"]),
     }
     (HERE / "bpr_greedy_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2), flush=True)

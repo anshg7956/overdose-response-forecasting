@@ -65,7 +65,7 @@ def table1() -> None:
         rows.append(label + " & " + " & ".join(values) + EOL)
     body = r"""
 \begin{table}[htbp]
-\caption{Pooled rolling-origin performance across all 1,554 tract-month forecasts in the January--June 2026 holdout. The count-aware spatiotemporal XGBoost had the lowest MAE and RMSE and highest $R^2$; four-input XGBoost had the highest BPR@5; and the BPR-guided CARE-EBM had the highest BPR@10 and BPR@20. Both four-input models use the newly selected Fire and neighboring narcotics-crime features.}
+\caption{Pooled rolling-origin performance across all 1,554 tract-month forecasts in the January--June 2026 holdout. The count-aware spatiotemporal XGBoost had the lowest MAE and RMSE and highest $R^2$; four-input XGBoost had the highest BPR@5; and the BPR-guided CARE-EBM had the highest BPR@10 and BPR@20. Both four-input models use the selected response-history and neighboring narcotics-crime features.}
 \label{tab:forecast}
 \centering
 \small
@@ -239,10 +239,10 @@ def copy_figures_and_static() -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, destination)
         manifest[relative] = hashlib.sha256(destination.read_bytes()).hexdigest()
-    shutil.copy2(FROZEN / "figures/figure1_architecture_updated.tex",
-                 FIGURES / "figure1_architecture_updated.tex")
-    shutil.copy2(FROZEN / "tables/table2_sources_updated.tex",
-                 TABLES / "table2_sources_updated.tex")
+    shutil.copy2(FROZEN / "figures/figure1_architecture.tex",
+                 FIGURES / "figure1_architecture.tex")
+    shutil.copy2(FROZEN / "tables/table2_sources.tex",
+                 TABLES / "table2_sources.tex")
     (SOURCE / "paper_asset_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 

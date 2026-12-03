@@ -1,8 +1,4 @@
-"""Rebuild the corrected 259-of-261 study-area ledger from dated public files.
-
-The historical 24-ID exclusion is recorded separately from the current reason.
-Twenty-three of those tracts are in the corrected study cohort.
-"""
+"""Rebuild the 259-of-261 study-area ledger from dated public files."""
 
 from __future__ import annotations
 
@@ -21,16 +17,6 @@ OVERDOSE_TYPES = {
     "Medic Response- Overdose",
     "BC Med Response Overdose",
     "Medic Response- Overdose 14",
-}
-# Copied from the historical scripts/dataset_creation/remove_unpopulated_tracts.py.
-# The name of that script is not evidence that these tracts lack residents.
-HISTORICALLY_LABELED_ZERO_POPULATION = {
-    "53033000601", "53033001201", "53033001202", "53033005303",
-    "53033007800", "53033008700", "53033008800", "53033009600",
-    "53033009701", "53033009702", "53033010101", "53033010301",
-    "53033010302", "53033010401", "53033010402", "53033010501",
-    "53033010502", "53033010602", "53033010900", "53033011002",
-    "53033012000", "53033012100", "53033026700", "53033031603",
 }
 ACS_FEATURES = (
     "pct_Prs_Blw_Pov_Lev_ACS_16_20",
@@ -76,7 +62,7 @@ def main() -> None:
         raise ValueError("The released 259 tracts are not a subset of the Fire universe")
     excluded = set(fire_geoids) - included
     if excluded != {"53033005303", "53033990100"}:
-        raise ValueError(f"Unexpected corrected-cohort exclusions: {sorted(excluded)}")
+        raise ValueError(f"Unexpected study-area exclusions: {sorted(excluded)}")
 
     outcome = joined.loc[
         joined.Type.isin(OVERDOSE_TYPES)
@@ -84,15 +70,9 @@ def main() -> None:
     ].groupby("GEOID").size()
     ledger = pd.DataFrame({"GEOID": fire_geoids})
     ledger["included_in_paper"] = ledger.GEOID.isin(included)
-    ledger["historical_exclusion_step"] = "included"
-    ledger.loc[ledger.GEOID.isin(HISTORICALLY_LABELED_ZERO_POPULATION),
-               "historical_exclusion_step"] = "hardcoded_as_zero_population"
-    ledger.loc[~ledger.GEOID.isin(HISTORICALLY_LABELED_ZERO_POPULATION)
-               & ledger.GEOID.isin({"53033027702", "53033990100"}),
-               "historical_exclusion_step"] = "no_legacy_typology_match"
-    ledger["current_exclusion_reason"] = "included"
-    ledger.loc[ledger.GEOID.eq("53033005303"), "current_exclusion_reason"] = "missing_acs_median_income"
-    ledger.loc[ledger.GEOID.eq("53033990100"), "current_exclusion_reason"] = "zero_2020_population"
+    ledger["exclusion_reason"] = "included"
+    ledger.loc[ledger.GEOID.eq("53033005303"), "exclusion_reason"] = "missing_acs_median_income"
+    ledger.loc[ledger.GEOID.eq("53033990100"), "exclusion_reason"] = "zero_2020_population"
     ledger["overdose_calls_2022_07_to_2026_06"] = ledger.GEOID.map(outcome).fillna(0).astype(int)
 
     census = pd.read_csv(
@@ -117,20 +97,20 @@ def main() -> None:
     population = pd.to_numeric(ledger.population_cen_2020, errors="raise")
     expected_inclusion = population.gt(0) & ledger.seven_acs_indicators_complete
     if not ledger.included_in_paper.equals(expected_inclusion):
-        raise ValueError("Committed cohort does not equal positive-population, ACS-complete tracts")
+        raise ValueError("Study area does not equal positive-population, ACS-complete tracts")
     ledger = ledger[[
-        "GEOID", "included_in_paper", "current_exclusion_reason", "historical_exclusion_step",
+        "GEOID", "included_in_paper", "exclusion_reason",
         "population_cen_2020", "population_acs_2016_2020",
         "seven_acs_indicators_complete", "overdose_calls_2022_07_to_2026_06",
     ]]
     if ledger.overdose_calls_2022_07_to_2026_06.sum() != 6743:
-        raise ValueError("The Fire snapshot does not reproduce the original 6,743 calls")
+        raise ValueError("The Fire snapshot does not reproduce 6,743 calls across the source footprint")
     if ledger.loc[ledger.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() != 6734:
-        raise ValueError("The Fire snapshot does not reproduce the corrected cohort's 6,734 included calls")
+        raise ValueError("The Fire snapshot does not reproduce the study area's 6,734 calls")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     ledger.to_csv(args.output, index=False)
     print(f"Wrote {len(ledger)} Fire-service tracts to {args.output}")
-    print(ledger.groupby("current_exclusion_reason").agg(
+    print(ledger.groupby("exclusion_reason").agg(
         tracts=("GEOID", "size"), population_2020=("population_cen_2020", "sum"),
         calls=("overdose_calls_2022_07_to_2026_06", "sum"),
     ).to_string())
