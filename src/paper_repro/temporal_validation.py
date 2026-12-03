@@ -36,18 +36,10 @@ SHAPEFILE = ROOT / "data/geometry/tl_2025_53_tract.shp"
 DASHBOARD_SNAPSHOT = ROOT / "results/reproduced/model_predictions.csv"
 
 TARGET = "fire_overdose_calls"
-FEATURES = (
-    "recent_3mo_mean",
-    "neighbor_3mo_mean",
-    "prior_month_calls",
-    "momentum_3mo",
-)
-FEATURE_LABELS = (
-    "Recent 3-month mean",
-    "Neighbor 3-month mean",
-    "Prior-month calls",
-    "3-month momentum",
-)
+from . import forecast
+
+FEATURES = forecast.FOUR
+FEATURE_LABELS = forecast.FOUR
 CAPACITIES = (5, 10, 20)
 TARGET_MONTHS = tuple(pd.date_range("2026-01-01", "2026-06-01", freq="MS"))
 VALIDATION_FRACTION = 0.15
@@ -55,79 +47,10 @@ OUTER_BAGS = 14
 
 
 def build_panel() -> pd.DataFrame:
-    valid = pd.read_csv(OPERATIONAL_TRACTS, dtype={"GEOID": str})["GEOID"]
-    valid = valid.astype(str).str.zfill(11).tolist()
-    if len(valid) != 235 or len(set(valid)) != 235:
-        raise ValueError("Expected exactly 235 operational tracts.")
-
-    raw = pd.read_csv(MASTER, dtype={"GEOID": str})
-    raw["GEOID"] = raw["GEOID"].astype(str).str.zfill(11)
-    raw = raw.loc[
-        raw["GEOID"].isin(valid), ["GEOID", "year", "month", TARGET]
-    ].copy()
-    raw["date"] = pd.to_datetime(
-        raw["year"].astype(str)
-        + "-"
-        + raw["month"].astype(str).str.zfill(2)
-        + "-01"
-    )
-
-    dates = pd.date_range("2022-06-01", "2026-06-01", freq="MS")
-    panel = pd.MultiIndex.from_product(
-        [valid, dates], names=["GEOID", "date"]
-    ).to_frame(index=False)
-    panel = panel.merge(
-        raw[["GEOID", "date", TARGET]],
-        on=["GEOID", "date"],
-        how="left",
-        validate="one_to_one",
-    )
-    panel[TARGET] = panel[TARGET].fillna(0.0)
-    panel = panel.sort_values(["GEOID", "date"]).reset_index(drop=True)
-
-    grouped = panel.groupby("GEOID")[TARGET]
-    panel["recent_3mo_mean"] = grouped.transform(
-        lambda values: values.shift(1).rolling(3, min_periods=1).mean()
-    ).fillna(0.0)
-    panel["prior_month_calls"] = grouped.shift(1).fillna(0.0)
-    preceding = grouped.transform(
-        lambda values: values.shift(4).rolling(3, min_periods=1).mean()
-    ).fillna(0.0)
-    panel["momentum_3mo"] = panel["recent_3mo_mean"] - preceding
-
-    geography = gpd.read_file(SHAPEFILE)[["GEOID", "geometry"]]
-    geography["GEOID"] = geography["GEOID"].astype(str).str.zfill(11)
-    geography = (
-        geography.loc[geography["GEOID"].isin(valid)]
-        .sort_values("GEOID")
-        .reset_index(drop=True)
-    )
-    if len(geography) != 235:
-        raise ValueError("The operational tract universe does not match the geometry.")
-    weights = Queen.from_dataframe(
-        geography, ids=geography["GEOID"].tolist(), silence_warnings=True
-    )
-    weights.transform = "r"
-
-    spatial = []
-    for date, frame in panel.groupby("date", sort=True):
-        ordered = frame.set_index("GEOID").reindex(geography["GEOID"])
-        spatial.append(
-            pd.DataFrame(
-                {
-                    "GEOID": geography["GEOID"],
-                    "date": date,
-                    "neighbor_3mo_mean": weights.sparse.dot(
-                        ordered["recent_3mo_mean"].to_numpy(float)
-                    ),
-                }
-            )
-        )
-    return panel.merge(
-        pd.concat(spatial, ignore_index=True),
-        on=["GEOID", "date"],
-        validate="one_to_one",
-    )
+    """Use the exact primary forecast panel and row order for this sensitivity."""
+    panel = forecast.build_panel().sort_values(["date", "GEOID"]).reset_index(drop=True)
+    assert len(panel) == 259 * 49 and panel.GEOID.nunique() == 259
+    return panel
 
 
 def new_model() -> ExplainableBoostingRegressor:

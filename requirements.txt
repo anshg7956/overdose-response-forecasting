@@ -1,4 +1,4 @@
-# Versions used for the camera-ready analyses (Python 3.11.5).
+# Versions used for the 259-tract BPR-guided revision (Python 3.11.5).
 numpy==1.26.4
 pandas==3.0.5
 scipy==1.16.3

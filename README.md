@@ -1,82 +1,72 @@
 # Interpretable forecasting of overdose-response demand
 
-Code and reproducibility material for **[“Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization”](paper/camera_ready.pdf),** accepted at the Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026. The study forecasts *recorded Seattle Fire overdose-response calls* for 235 census tracts at six monthly origins (January–June 2026). Its four-feature Capacity-Aware Response Estimation Explainable Boosting Machine (CARE-EBM) is evaluated alongside persistence rules and two XGBoost models. Separate socioeconomic and historical-demand typologies support a contextual audit; they are **not** forecasting inputs.
+Reproduction code and compact, analysis-ready data for **“Interpretable Forecasting of Overdose-Response Demand for Accountable Public-Health Prioritization,”** accepted at the Trustworthy AI for Good (AI4GOOD) Workshop at NeurIPS 2026. This repository represents the **revised 259-tract, BPR-guided four-feature analysis**. The accepted PDF reported an earlier 235-tract, Fire-only model and is awaiting revision; see [paper status](paper/README.md).
 
-This is a research reproduction, not an operational prioritization system. The ranked tracts describe recorded response demand, not overdose incidence, individual risk, or the effect of an intervention.
+The target is **recorded Seattle Fire overdose-response calls**, not overdose incidence, individual risk, residence, unmet need, or intervention effect. The model is research decision support for possible voluntary public-health outreach, not an operational allocator or a tool for policing.
 
-## Reproducibility status
+## What the revised study contains
 
-The included data and scripts regenerate the paper's main forecast table, all 1,410 held-out predictions, the 235 tract assignments for each typology, their `k=2,...,8` cluster-count comparisons, formal audit statistics, and uncertainty analysis. All eight committed ACS context fields were checked against the [official 2022 Planning Database tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) for every study tract and matched exactly. The verified source contains **2016–2020 ACS**, as stated in the paper. See [data provenance](docs/DATA_PROVENANCE.md) and the [derived-data dictionary](data/derived/README.md).
+- A common cohort of 259 populated Seattle census tracts with all seven ACS typology fields, evaluated at six monthly origins from January through June 2026 (1,554 held-out tract-month predictions).
+- The additive CARE-EBM, using (1) the prior three-month Fire mean, (2) prior-month Fire calls, (3) three-month Fire momentum, and (4) the Queen-neighbor mean of lagged, log-transformed **reported SPD narcotics violations including drug equipment**. No socioeconomic indicator or typology label enters prediction.
+- A 12-to-4 backward greedy feature-selection path using 12 expanding 2024 origins and an equal-weight mean of pooled BPR@5, @10, and @20. Its five-feature step scored slightly higher; the four-feature endpoint is the chosen fixed-size specification. The revised selection was performed retrospectively after the original 2026 results were known. Within each 2026 monthly fit, target and later months remain withheld.
+- One- and three-month persistence, a square-loss XGBoost **refit on the same new four inputs**, and an expanded Poisson XGBoost selected on 2025 origins.
+- Separate 259-tract socioeconomic and pre-holdout demand typologies; their overlap, forecast error and selection audits, temporal-validation sensitivity, and six-origin uncertainty analysis.
+
+## Main forecast results
+
+Pooled over 1,554 2026 forecasts. Lower MAE and RMSE are better; higher R² and BPR are better.
+
+| Model | MAE | RMSE | R² | BPR@5 | BPR@10 | BPR@20 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One-month persistence | 0.313 | 0.800 | 0.547 | 0.790 | 0.779 | 0.763 |
+| Three-month persistence | 0.298 | 0.705 | 0.648 | 0.856 | 0.831 | 0.783 |
+| Expanded Poisson XGBoost | **0.285** | **0.616** | **0.732** | 0.848 | 0.872 | 0.837 |
+| Four-input XGBoost, new inputs | 0.339 | 0.706 | 0.647 | **0.869** | 0.859 | 0.837 |
+| BPR-guided CARE-EBM | 0.364 | 0.669 | 0.683 | 0.854 | **0.890** | **0.844** |
+
+The CARE-EBM improves medium-capacity ranking relative to persistence but has **higher MAE**. Its RMSE point estimate is lower, while the six-origin resampling interval for that difference crosses zero. The SPD feature records police activity and can vary with enforcement, reporting, classification, and data latency; its fitted contribution is not a causal or overdose-spillover interpretation. See [result changes](docs/RESULT_CHANGE.md), [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md), and the [frozen metrics](results/frozen/model_metrics.csv).
 
 ## Contents
 
 | Path | Purpose |
 | --- | --- |
-| `paper/` | Camera-ready PDF. The analysis and figure code is in `src/`. |
-| `src/paper_repro/` | Forecasting, development-period Poisson selection, both typologies, uncertainty, contextual audit, and figures. |
-| `data/derived/` | Study-area tract-month counts, compact ACS context fields, and a 261-tract inclusion ledger. |
-| `data/geometry/` | 2025 Census TIGER/Line Washington tract geometry used for assignment and Queen neighbors. |
-| `results/frozen/` | Camera-ready numerical outputs for comparison. |
-| `results/reproduced/` | Generated locally by the reproduction script; ignored by Git. |
-| `docs/` | Paper-to-code map, study-area and typology-selection audits, data provenance, and reproducibility limits. |
+| [src/paper_repro](src/paper_repro/) | Forecasting, Poisson selection, typologies, audit, uncertainty, and figure generators. |
+| [scripts/feature_selection](scripts/feature_selection/) | 2024 BPR-guided search and optional dated-source panel reconstruction. |
+| [data/derived](data/derived/) | 259-tract Fire and ACS extracts and the two compact candidate panels. |
+| [data/geometry](data/geometry/) | 2025 TIGER/Line Washington tract geometry. |
+| [results/frozen](results/frozen/) | Frozen numeric outputs, feature-selection path, manuscript table blocks, and figure files for this revised analysis. |
+| [docs](docs/) | Study area, data provenance, selection, typology, paper map, result changes, and limits. |
+| [paper](paper/) | Status of the revised manuscript PDF. |
 
-## Source data
+## Reproduce from the included data
 
-| Source | Direct link | What this repository uses |
+Use Python 3.11.5 and install the pinned [requirements](requirements.txt). From the repository root:
+
+    python3.11 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements.txt
+    bash scripts/reproduce.sh
+
+The last command generates forecast, typology, audit, uncertainty, and manuscript assets under results/reproduced, then compares numerical outputs with results/frozen. It does **not** need event-level Fire or SPD data or the full Census Planning Database. To use an existing environment, set PYTHON_BIN to its Python executable before running the script. The 1,000-draw typology checks and 20,000-permutation audit may take several minutes.
+
+For the forecast table alone:
+
+    PYTHONPATH=src python -m paper_repro.forecast
+
+For the full 2024 feature-selection search, use the committed pre-2026 panel and [selection instructions](docs/FEATURE_SELECTION.md). That expensive search is separate from the ordinary paper reproduction command; its complete 68-trial path and selected features are already frozen under [results/frozen/selection](results/frozen/selection/).
+
+## Public data sources
+
+| Source | Link | Repository role |
 | --- | --- | --- |
-| Seattle Real Time Fire 911 Calls | [City of Seattle dataset](https://data.seattle.gov/Public-Safety/Seattle-Real-Time-Fire-911-Calls/kzjm-xkqj) | Overdose-response dispatches aggregated to tract and month. The public feed is updated, so a current download may differ from the July 24, 2026 snapshot used for the paper. |
-| 2022 Census Planning Database, tract level | [Official tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) | Eight study-specific fields from the 2016–2020 ACS estimates, included in `data/derived/acs_context_tract.csv`. |
-| 2025 TIGER/Line census tracts for Washington | [Official shapefile ZIP](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip) | Tract boundaries, included in `data/geometry/`. |
+| Seattle Real Time Fire 911 Calls | [City of Seattle Fire dataset](https://data.seattle.gov/Public-Safety/Seattle-Real-Time-Fire-911-Calls/kzjm-xkqj) | Overdose-response outcome and lagged Fire predictors. |
+| SPD Crime Data: 2008–Present | [City of Seattle SPD crime dataset](https://data.seattle.gov/Public-Safety/SPD-Crime-Data-2008-Present/tazs-3rd5) | Reported narcotics-violation predictor and candidate features. |
+| SPD Arrest Data | [City of Seattle SPD arrest dataset](https://data.seattle.gov/Public-Safety/SPD-Arrest-Data/9bjs-7a7w) | Candidate features in the 2024 selection search. |
+| 2022 Census Planning Database, tract level | [Official Census tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) | 2016–2020 ACS estimates used for socioeconomic typology and audit only. |
+| 2025 TIGER/Line Washington tracts | [Official tract shapefile](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip) | Spatial assignment, Queen adjacency, and audits. |
 
-The analysis-ready extracts are included in the repository; downloading these sources is optional for rerunning the paper results. See [data provenance](docs/DATA_PROVENANCE.md) for the dated Fire snapshot's hash, the Census source hash, and the reconstruction checks.
-
-## Reproduce
-
-Use Python 3.11.5 on a machine with enough memory for the 1,000-resample typology analyses and six model fits. From the repository root:
-
-```bash
-python3.11 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-bash scripts/reproduce.sh
-```
-
-The last command checks the regenerated values against the frozen paper outputs. To use an existing environment, set `PYTHON_BIN=/path/to/python` before the command. No API key is required for the included derived data. The full run can take several minutes on a laptop.
-
-### Model fitting and evaluation
-
-After installing dependencies, run just the forecast comparison with:
-
-```bash
-PYTHONPATH=src python -m paper_repro.forecast
-```
-
-This command builds lagged and spatial features, fits CARE-EBM and both XGBoost models separately at each of the six held-out monthly origins, evaluates them alongside two persistence baselines, and writes `results/reproduced/model_predictions.csv` and `results/reproduced/model_metrics.csv`. The model settings and feature lists are in [`forecast.py`](src/paper_repro/forecast.py). The full `scripts/reproduce.sh` additionally runs the typologies, uncertainty and contextual audits, and figures; its final `scripts/verify.py` step compares regenerated numerical outputs with `results/frozen/`. Run `python scripts/verify.py` directly only after completing the full reproduction script.
-
-## Main forecast results
-
-The table shows selected metrics over 1,410 held-out tract-month predictions (235 tracts × January–June 2026). Lower MAE and RMSE are better; higher R², any-call PR-AUC, and BPR@10 are better. BPR@10 measures the calls captured by the ten highest-ranked tracts each month relative to the ten tracts with the most observed calls.
-
-| Model | MAE | RMSE | R² | Any-call PR-AUC | BPR@10 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| One-month persistence | 0.323 | 0.820 | 0.561 | 0.561 | 0.786 |
-| Three-month persistence | 0.308 | 0.726 | 0.655 | 0.676 | 0.834 |
-| XGBoost Poisson, expanded inputs | 0.290 | 0.642 | 0.731 | 0.780 | 0.872 |
-| XGBoost, four inputs | 0.329 | 0.737 | 0.645 | 0.775 | 0.848 |
-| CARE-EBM, additive | 0.330 | 0.660 | 0.715 | 0.768 | 0.882 |
-
-Values are rounded from the [frozen camera-ready metrics](results/frozen/model_metrics.csv), which also include BPR@5 and BPR@20. The commands above regenerate the full metric table and underlying predictions. Other outputs include `results/reproduced/contextual_audit/` and `results/reproduced/figures/`; see [PAPER_MAP.md](docs/PAPER_MAP.md) for each paper component.
-
-To independently check the included ACS extract against the full public Census file, download `pdb2022tr.csv` and run `python scripts/prepare_acs_context.py /path/to/pdb2022tr.csv`. The script verifies every included value; the full 174 MB source file is not committed. See [data provenance](docs/DATA_PROVENANCE.md) for the exact download and source hash.
-
-## Data and scope
-
-The committed data are tract-level aggregates and a study-specific extract of ACS contextual indicators, not the entire Census Planning Database. The event-level Seattle Fire snapshot is deliberately absent. `scripts/prepare_fire_counts.py` can reconstruct the outcome aggregates from the versioned raw snapshot described in [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md). The public live feed may have changed since that snapshot. The included tract-month panel and ACS extract allow the reported analyses to run without a live download.
-
-**Study-area provenance:** The original code excluded 24 tracts under a “zero population” label, but the official Census file reports positive population in all 24. An earlier merge had filled missing ACS matches with zero. The released analysis retains the paper's 235 tracts; [the study-area audit](docs/STUDY_AREA.md) explains the historical rule, source evidence, and its limitation.
-
-This repository reproduces the reported four-feature forecast model, its 2026 evaluation, and the 2025 Poisson development selection. It does not independently reproduce the paper's earlier backward-elimination decision that led to those four features; see [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md). The paper's use restrictions and proposed shadow-mode protocol apply to any prospective use.
+The committed extracts are sufficient for downstream reproduction. The dated July 24, 2026 event-level snapshots are **not** committed; public feeds can change. [Data provenance](docs/DATA_PROVENANCE.md) lists their hashes and optional reconstruction commands. No API key is needed for the included derived data.
 
 ## Citation and reuse
 
-Use [CITATION.cff](CITATION.cff) to cite the paper. The analysis code in `src/` and `scripts/` is available under the [MIT License](LICENSE). That license does not cover the paper PDF, the Census and Seattle source data, or the Census geometry; consult the linked source pages and their terms for those materials. See [reproducibility limits](docs/REPRODUCIBILITY_LIMITS.md) for what the included inputs and scripts can and cannot reconstruct.
+Use [CITATION.cff](CITATION.cff) for citation metadata. The analysis code is under the [MIT License](LICENSE). The paper, Census and Seattle data, and Census geometry have separate rights and source terms; MIT does not relicense them. The proposed use remains human-reviewed, supportive, and subject to feed-quality and contextual monitoring.

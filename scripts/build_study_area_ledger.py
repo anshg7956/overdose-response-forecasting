@@ -1,8 +1,7 @@
-"""Rebuild the 261-tract study-area ledger from the dated Fire and Census files.
+"""Rebuild the corrected 259-of-261 study-area ledger from dated public files.
 
-The historical 24-ID exclusion was labeled "zero population" in the source
-workspace. This script records that label as history, then checks actual Census
-population separately. It does not use population to revise the paper's cohort.
+The historical 24-ID exclusion is recorded separately from the current reason.
+Twenty-three of those tracts are in the corrected study cohort.
 """
 
 from __future__ import annotations
@@ -73,11 +72,11 @@ def main() -> None:
         raise ValueError(f"Expected 261 Fire-service tracts, found {len(fire_geoids)}")
 
     included = set(pd.read_csv(INCLUDED, dtype={"GIDTR": str}, usecols=["GIDTR"]).GIDTR)
-    if len(included) != 235 or not included.issubset(fire_geoids):
-        raise ValueError("The released 235 tracts are not a subset of the Fire universe")
+    if len(included) != 259 or not included.issubset(fire_geoids):
+        raise ValueError("The released 259 tracts are not a subset of the Fire universe")
     excluded = set(fire_geoids) - included
-    if len(excluded) != 26 or not HISTORICALLY_LABELED_ZERO_POPULATION.issubset(excluded):
-        raise ValueError("Historical exclusion IDs do not match the Fire universe")
+    if excluded != {"53033005303", "53033990100"}:
+        raise ValueError(f"Unexpected corrected-cohort exclusions: {sorted(excluded)}")
 
     outcome = joined.loc[
         joined.Type.isin(OVERDOSE_TYPES)
@@ -88,8 +87,12 @@ def main() -> None:
     ledger["historical_exclusion_step"] = "included"
     ledger.loc[ledger.GEOID.isin(HISTORICALLY_LABELED_ZERO_POPULATION),
                "historical_exclusion_step"] = "hardcoded_as_zero_population"
-    ledger.loc[~ledger.GEOID.isin(included | HISTORICALLY_LABELED_ZERO_POPULATION),
+    ledger.loc[~ledger.GEOID.isin(HISTORICALLY_LABELED_ZERO_POPULATION)
+               & ledger.GEOID.isin({"53033027702", "53033990100"}),
                "historical_exclusion_step"] = "no_legacy_typology_match"
+    ledger["current_exclusion_reason"] = "included"
+    ledger.loc[ledger.GEOID.eq("53033005303"), "current_exclusion_reason"] = "missing_acs_median_income"
+    ledger.loc[ledger.GEOID.eq("53033990100"), "current_exclusion_reason"] = "zero_2020_population"
     ledger["overdose_calls_2022_07_to_2026_06"] = ledger.GEOID.map(outcome).fillna(0).astype(int)
 
     census = pd.read_csv(
@@ -111,19 +114,23 @@ def main() -> None:
         census[["GEOID", "population_cen_2020", "population_acs_2016_2020",
                 "seven_acs_indicators_complete"]], on="GEOID", validate="one_to_one",
     )
+    population = pd.to_numeric(ledger.population_cen_2020, errors="raise")
+    expected_inclusion = population.gt(0) & ledger.seven_acs_indicators_complete
+    if not ledger.included_in_paper.equals(expected_inclusion):
+        raise ValueError("Committed cohort does not equal positive-population, ACS-complete tracts")
     ledger = ledger[[
-        "GEOID", "included_in_paper", "historical_exclusion_step",
+        "GEOID", "included_in_paper", "current_exclusion_reason", "historical_exclusion_step",
         "population_cen_2020", "population_acs_2016_2020",
         "seven_acs_indicators_complete", "overdose_calls_2022_07_to_2026_06",
     ]]
     if ledger.overdose_calls_2022_07_to_2026_06.sum() != 6743:
         raise ValueError("The Fire snapshot does not reproduce the original 6,743 calls")
-    if ledger.loc[ledger.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() != 6488:
-        raise ValueError("The Fire snapshot does not reproduce the paper's 6,488 included calls")
+    if ledger.loc[ledger.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() != 6734:
+        raise ValueError("The Fire snapshot does not reproduce the corrected cohort's 6,734 included calls")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     ledger.to_csv(args.output, index=False)
     print(f"Wrote {len(ledger)} Fire-service tracts to {args.output}")
-    print(ledger.groupby("historical_exclusion_step").agg(
+    print(ledger.groupby("current_exclusion_reason").agg(
         tracts=("GEOID", "size"), population_2020=("population_cen_2020", "sum"),
         calls=("overdose_calls_2022_07_to_2026_06", "sum"),
     ).to_string())

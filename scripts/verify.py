@@ -1,13 +1,15 @@
-"""Check regenerated camera-ready results against the committed reference files."""
+"""Check the regenerated 259-tract BPR-guided study against frozen outputs."""
 
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 FROZEN = ROOT / "results/frozen"
 REPRO = ROOT / "results/reproduced"
 
@@ -44,98 +46,93 @@ def main() -> None:
     included = study.loc[study.included_in_paper, "GEOID"]
     acs_geoids = pd.read_csv(ROOT / "data/derived/acs_context_tract.csv", dtype={"GIDTR": str}).GIDTR
     assert len(study) == 261 and study.GEOID.is_unique
-    assert len(included) == 235 and set(included) == set(acs_geoids)
-    counts = study.historical_exclusion_step.value_counts()
-    assert counts.to_dict() == {
-        "included": 235, "hardcoded_as_zero_population": 24, "no_legacy_typology_match": 2,
+    assert len(included) == len(acs_geoids) == 259 and set(included) == set(acs_geoids)
+    assert study.current_exclusion_reason.value_counts().to_dict() == {
+        "included": 259, "missing_acs_median_income": 1, "zero_2020_population": 1,
     }
-    historically_labeled = study.loc[study.historical_exclusion_step.eq("hardcoded_as_zero_population")]
-    assert historically_labeled.population_cen_2020.gt(0).all()
-    assert historically_labeled.overdose_calls_2022_07_to_2026_06.sum() == 255
-    assert study.loc[study.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() == 6488
-    print("OK study-area ledger: 261 Fire tracts, 235 included, historical exclusions recorded")
+    assert study.loc[study.included_in_paper, "overdose_calls_2022_07_to_2026_06"].sum() == 6734
+    print("OK study area: 259 of 261 Fire-service tracts, 6,734 held-window calls")
 
-    table_equal(FROZEN / "model_metrics.csv", REPRO / "model_metrics.csv", ["model"])
-    table_equal(FROZEN / "model_predictions.csv", REPRO / "model_predictions.csv", ["month", "GEOID"], 1e-7)
-    table_equal(
-        FROZEN / "acs_typology.csv",
-        REPRO / "acs_typology/acs_7var_k3_bootstrap_membership_probabilities.csv",
-        ["GEOID"],
-    )
-    table_equal(
-        FROZEN / "acs_cluster_stability.csv",
-        REPRO / "acs_typology/acs_7var_k3_cluster_profile_stability_summary.csv",
-        ["cluster"],
-    )
-    table_equal(
-        FROZEN / "demand_typology.csv",
-        REPRO / "demand_typology/reference_cluster_assignments.csv",
-        ["GEOID"],
-    )
-    table_equal(
-        FROZEN / "demand_cluster_stability.csv",
-        REPRO / "demand_typology/bootstrap_cluster_summary.csv",
-        ["cluster"],
-    )
-    table_equal(
-        FROZEN / "acs_k2_k8_candidate_metrics.csv",
-        REPRO / "typology_selection/acs_k2_k8_candidate_metrics.csv",
-        ["k"],
-    )
-    table_equal(
-        FROZEN / "demand_k2_k8_candidate_diagnostics.csv",
-        REPRO / "typology_selection/demand_k2_k8_candidate_diagnostics.csv",
-        ["k"], column_tolerances={
-            "bootstrap_ari_mean": 1e-4,
-            "bootstrap_ari_lower_95": 1e-3,
-        },
-    )
-    demand_candidates = pd.read_csv(REPRO / "typology_selection/demand_k2_k8_candidate_diagnostics.csv")
-    selected_demand = demand_candidates.loc[demand_candidates.k.eq(5)].iloc[0]
-    assert np.isclose(selected_demand.mean_silhouette, 0.6161529685597603, atol=1e-8)
-    assert np.isclose(selected_demand.bootstrap_ari_mean, 0.9690825214168558, atol=1e-8)
-    table_equal(
-        FROZEN / "discordance_omnibus.csv",
-        REPRO / "contextual_audit/discordance_omnibus_tests.csv",
-        ["metric"],
-    )
-    table_equal(FROZEN / "contextual_cells.csv", REPRO / "contextual_cells.csv",
-                ["model", "demand_cluster", "acs_cluster"])
-    table_equal(FROZEN / "acs_tertiles.csv",
-                REPRO / "contextual_audit/acs_dimension_tertile_stratification.csv",
-                ["audit", "stratum"])
-    table_equal(FROZEN / "acs_tertile_tests.csv",
-                REPRO / "contextual_audit/acs_dimension_omnibus_tests.csv",
-                ["dimension", "metric"])
-    table_equal(FROZEN / "monthly_bpr.csv", REPRO / "monthly_bpr.csv", ["month", "capacity"])
-    table_equal(FROZEN / "origin_uncertainty.csv", REPRO / "origin_uncertainty.csv", ["metric"])
-    table_equal(
-        FROZEN / "poisson_2025_selection.csv",
-        REPRO / "poisson_2025_selection.csv",
-        ["candidate", "scale"], 1e-7,
-    )
-    selection = pd.read_csv(REPRO / "poisson_2025_selection.csv").iloc[0]
-    assert (selection.candidate, selection.scale, selection.max_depth, selection.n_estimators) == (3, 0.8, 3, 400)
-    temporal = pd.read_csv(REPRO / "temporal_validation/metrics_overall.csv")
-    blocked = temporal.loc[temporal.prediction_column.eq("ebm_temporal_internal_validation")].iloc[0]
-    assert np.isclose(blocked.rmse, 0.6841836778854274, atol=1e-7)
-    assert np.isclose(blocked.bpr_10, 0.8615916955017301, atol=1e-7)
-    acs_tests = pd.read_csv(REPRO / "contextual_audit/acs_dimension_omnibus_tests.csv")
-    age = acs_tests.loc[
-        acs_tests.dimension.eq("Age 25--44 share") & acs_tests.metric.eq("delta_mae")
-    ].iloc[0]
-    assert np.isclose(age.fdr_q_across_all_dimensions_and_metrics, 0.005249737513124343, atol=1e-7)
-    expected_figures = [
-        "figure2_additive_main_effects.png",
-        "acs_k3_by_demand_k5_discordance_matrix.png",
-        "ebm_2026_panel_a_added_value.png",
-        "ebm_2026_panel_b_top10_coverage.png",
-        "ebm_2026_panel_c_top10_frequency.png",
-    ]
-    for name in expected_figures:
-        assert (REPRO / "figures" / name).stat().st_size > 1000, name
-    print("OK temporal sensitivity, ACS tertile test, and figure outputs")
-    print("All camera-ready numerical checks passed.")
+    pre = pd.read_csv(ROOT / "data/derived/candidate_panel_259.csv", dtype={"GEOID": str})
+    extended = pd.read_csv(ROOT / "data/derived/bpr_candidate_panel_259_through_2026.csv", dtype={"GEOID": str})
+    assert len(pre) == 259 * 43 and len(extended) == 259 * 49
+    assert pre.GEOID.nunique() == extended.GEOID.nunique() == 259
+    assert not pre.duplicated(["GEOID", "year", "month"]).any()
+    assert not extended.duplicated(["GEOID", "year", "month"]).any()
+    before = extended.loc[extended.year.le(2025), pre.columns].sort_values(["GEOID", "year", "month"]).reset_index(drop=True)
+    pd.testing.assert_frame_equal(before, pre.sort_values(["GEOID", "year", "month"]).reset_index(drop=True),
+                                  check_dtype=False, atol=1e-12, rtol=1e-12)
+    import json
+    from paper_repro.forecast import FOUR
+    summary = json.loads((FROZEN / "selection/bpr_greedy_summary.json").read_text())
+    assert summary["selected_four"] == list(FOUR)
+    trials = pd.read_csv(FROZEN / "selection/bpr_greedy_2024_trials.csv")
+    path = pd.read_csv(FROZEN / "selection/bpr_greedy_2024_path.csv")
+    assert len(trials) == 68 and path.n_features.tolist() == list(range(12, 3, -1))
+    assert int(path.loc[path.score.idxmax(), "n_features"]) == 5
+    for n in range(12, 4, -1):
+        step = trials.loc[trials.from_n.eq(n)].sort_values(["score", "rmse", "removed"], ascending=[False, True, True])
+        chosen = path.loc[path.n_features.eq(n - 1)].iloc[0]
+        assert chosen.removed == step.iloc[0].removed
+        assert np.isclose(chosen.score, step.iloc[0].score)
+    print("OK pre-2026 selection input and 68-trial BPR-guided path")
+
+    comparisons = {
+        "model_metrics.csv": ["model"],
+        "model_predictions.csv": ["month", "GEOID"],
+        "poisson_2025_selection.csv": ["candidate", "scale"],
+        "monthly_bpr.csv": ["month", "capacity"],
+        "origin_uncertainty.csv": ["metric"],
+        "contextual_cells.csv": ["model", "demand_cluster", "acs_cluster"],
+        "acs_typology/acs_7var_k3_bootstrap_membership_probabilities.csv": ["GEOID"],
+        "acs_typology/acs_7var_k3_cluster_profile_stability_summary.csv": ["cluster"],
+        "demand_typology/reference_cluster_assignments.csv": ["GEOID"],
+        "demand_typology/bootstrap_cluster_summary.csv": ["cluster"],
+        "typology_selection/acs_k2_k8_candidate_metrics.csv": ["k"],
+        "typology_selection/demand_k2_k8_candidate_diagnostics.csv": ["k"],
+        "contextual_audit/discordance_omnibus_tests.csv": ["metric"],
+        "contextual_audit/discordance_cell_tests.csv": ["metric", "cell"],
+        "contextual_audit/acs_dimension_omnibus_tests.csv": ["dimension", "metric"],
+        "contextual_audit/acs_dimension_tertile_stratification.csv": ["audit", "stratum"],
+        "contextual_audit/acs_typology_omnibus_tests.csv": ["dimension", "metric"],
+        "contextual_audit/acs_typology_stratification.csv": ["audit", "stratum"],
+        "contextual_audit/tract_level_audit_data.csv": ["GEOID"],
+        "temporal_validation/metrics_overall.csv": ["model"],
+        "temporal_validation/metrics_by_origin.csv": ["target_month", "model"],
+        "temporal_validation/fit_diagnostics.csv": ["target_month"],
+        "figures/acs_k3_by_demand_k5_overlap_counts.csv": ["cluster_label"],
+        "figures/acs_k3_by_demand_k5_overlap_enrichment.csv": ["cluster_label"],
+    }
+    for relative, keys in comparisons.items():
+        tolerance = 1e-7
+        columns = None
+        if relative == "typology_selection/demand_k2_k8_candidate_diagnostics.csv":
+            columns = {"bootstrap_ari_mean": 1e-4, "bootstrap_ari_lower_95": 1e-3}
+        table_equal(FROZEN / relative, REPRO / relative, keys, tolerance, columns)
+    metrics = pd.read_csv(REPRO / "model_metrics.csv").set_index("model")
+    assert metrics.loc["care_ebm_additive", "n"] == 1554
+    assert metrics.bpr_10.idxmax() == metrics.bpr_20.idxmax() == "care_ebm_additive"
+    assert metrics.mae.idxmin() == metrics.rmse.idxmin() == "xgb_poisson_expanded"
+    assert metrics.bpr_5.idxmax() == "xgboost_four_input"
+    selected_poisson = pd.read_csv(REPRO / "poisson_2025_selection.csv").iloc[0]
+    assert (selected_poisson.candidate, selected_poisson.scale,
+            selected_poisson.max_depth, selected_poisson.n_estimators) == (2, 0.8, 3, 500)
+    acs = pd.read_csv(REPRO / "contextual_audit/acs_dimension_tertile_stratification.csv")
+    assert len(acs) == 18 and acs.delta_mae.gt(0).all()
+
+    for relative in (
+        "extracted_images/fig-005-additive.png", "acs-demand_crossover-tract.png",
+        "panels/ebm_2026_panel_a_added_value.png",
+        "panels/ebm_2026_panel_b_top10_coverage.png",
+        "panels/ebm_2026_panel_c_top10_frequency.png", "traj.png",
+    ):
+        assert (REPRO / "manuscript_figures" / relative).stat().st_size > 1000
+        assert (FROZEN / "figures" / relative).stat().st_size > 1000
+    for name in ("table1_forecast.tex", "table2_sources_updated.tex", "table3_discordance_tests.tex",
+                 "table4_acs_tertiles.tex", "table5_acs_tests.tex", "table6_monthly_bpr.tex",
+                 "table7_uncertainty.tex"):
+        assert (REPRO / "tables" / name).read_text() == (FROZEN / "tables" / name).read_text(), name
+    print("All 259-tract BPR-guided reproduction checks passed.")
 
 
 if __name__ == "__main__":

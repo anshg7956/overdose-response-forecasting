@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Formal robustness audit for the final seven-feature quarterly demand K=5 solution.
 
-The audit uses the 235 Fire-service tracts and Q3 2022--Q4 2025 only. It
+The audit uses the 259 study tracts and Q3 2022--Q4 2025 only. It
 assesses cluster stability, tract-level membership uncertainty, co-clustering,
 temporal perturbations, preprocessing sensitivity, and raw trajectories/medoids.
 Recorded Fire overdose-response calls are an operational-demand measure, not a
@@ -345,7 +345,7 @@ def main() -> None:
 
     report = [
         "# Final seven-feature demand K=5 robustness audit\n",
-        "This audit uses 235 Fire-service tracts and 14 quarters from Q3 2022 through Q4 2025. Its outcome is recorded Fire overdose-response demand, not overdose risk, causal effect, or community need. The selected representation gives equal average pairwise squared-distance weight to seven engineered quarterly-demand features: cumulative volume, conditional active-quarter intensity, persistence, robust variability, recent-versus-early change, burstiness, and median quarterly calls.\n",
+        "This audit uses 259 study tracts and 14 quarters from Q3 2022 through Q4 2025. Its outcome is recorded Fire overdose-response demand, not overdose risk, causal effect, or community need. The selected representation gives equal average pairwise squared-distance weight to seven engineered quarterly-demand features: cumulative volume, conditional active-quarter intensity, persistence, robust variability, recent-versus-early change, burstiness, and median quarterly calls.\n",
         "## 1,000-bootstrap cluster stability\n", format_cluster_table(cluster_summary).to_markdown(index=False, floatfmt=".3f"),
         "\n## Temporal perturbations\n", temporal_summary.to_markdown(index=False, floatfmt=".3f"),
         "\n## Preprocessing sensitivity\n", preprocess.to_markdown(index=False, floatfmt=".3f"),

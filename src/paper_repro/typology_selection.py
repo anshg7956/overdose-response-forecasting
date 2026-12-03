@@ -41,7 +41,7 @@ ACS_FEATURES = (
 def acs_candidates() -> pd.DataFrame:
     """Match the original seven-variable, 100-draw K comparison."""
     data = pd.read_csv(ACS, dtype={"GIDTR": str}).sort_values("GIDTR")
-    assert len(data) == 235 and data.GIDTR.is_unique
+    assert len(data) == 259 and data.GIDTR.is_unique
     matrix = StandardScaler().fit_transform(data.loc[:, ACS_FEATURES])
     rows = []
     for k in range(2, 9):

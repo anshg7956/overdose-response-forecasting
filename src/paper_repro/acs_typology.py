@@ -38,9 +38,9 @@ DISPLAY = {
     "pct_Pop_25_44_ACS__": "Age 25–44 (%)",
 }
 CLUSTER_NAMES = {
-    0: "Wealthy homeowners",
-    1: "Deep structural disadvantage",
-    2: "Young urban core",
+    0: "Young urban core",
+    1: "Wealthy homeowners",
+    2: "Deep structural disadvantage",
 }
 
 

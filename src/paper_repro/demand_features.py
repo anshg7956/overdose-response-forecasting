@@ -42,8 +42,8 @@ def quarterly_totals(panel: pd.DataFrame) -> pd.DataFrame:
     data = data.loc[data["date"].between("2022-07-01", "2025-12-01")].copy()
     data["period"] = data["year"].astype(str) + "Q" + (((data["month"] - 1) // 3) + 1).astype(str)
     totals = data.groupby(["GEOID", "period"], as_index=False)["fire_overdose_calls"].sum()
-    if totals["GEOID"].nunique() != 235:
-        raise ValueError("Expected 235 Fire-service tracts.")
+    if totals["GEOID"].nunique() != 259:
+        raise ValueError("Expected 259 study tracts.")
     observed = totals.groupby("GEOID")["period"].agg(set)
     if not all(values == set(PERIODS) for values in observed):
         raise ValueError("Quarterly panel is incomplete for one or more tracts.")
@@ -166,7 +166,7 @@ def main() -> None:
     audit.to_csv(OUT / "input_distance_audit.csv", index=False)
     report = [
         "# Quarterly outcome-only demand signatures with explicit cumulative volume\n",
-        "All 235 Fire-service tracts and 14 complete quarters (Q3 2022--Q4 2025) are included. The six equally weighted clustering dimensions are log cumulative calls, conditional active-quarter intensity, persistence, robust volatility, recent-versus-early change, and burstiness. Exact-zero histories receive neutral zero signature values. No ACS, population, or 2026 data enters.\n",
+        "All 259 study tracts and 14 complete quarters (Q3 2022--Q4 2025) are included. The six equally weighted clustering dimensions are log cumulative calls, conditional active-quarter intensity, persistence, robust volatility, recent-versus-early change, and burstiness. Exact-zero histories receive neutral zero signature values. No ACS, population, or 2026 data enters.\n",
         "## Candidate comparison\n", candidates.to_markdown(index=False, floatfmt=".4f"),
         "\n## Stability summaries\n", stability_summary.to_markdown(index=False, floatfmt=".4f"),
         "\n## Interpretation guardrail\n",

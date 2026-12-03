@@ -1,1 +1,1 @@
-The event-level Seattle Fire source CSV is intentionally absent. See `docs/DATA_PROVENANCE.md` for the snapshot hash, public source, aggregation command, and limitations of a later live download.
+The dated event-level Seattle Fire, SPD crime, and SPD arrest CSVs and the full Census Planning Database are not committed. See [data provenance](../../docs/DATA_PROVENANCE.md) for official source links, snapshot hashes, optional rebuilding commands, and live-feed limitations. The committed [derived extracts](../derived/) are sufficient for downstream reproduction.

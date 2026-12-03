@@ -34,11 +34,11 @@ def main() -> None:
     args = parser.parse_args()
 
     tracts = sorted(pd.read_csv(PANEL, dtype={"GEOID": str}, usecols=["GEOID"]).GEOID.unique())
-    if len(tracts) != 235:
-        raise ValueError(f"Expected 235 operational tracts; found {len(tracts)}")
+    if len(tracts) != 259:
+        raise ValueError(f"Expected 259 study tracts; found {len(tracts)}")
     source = pd.read_csv(args.pdb_csv, dtype={"GIDTR": str}, usecols=["GIDTR", *FIELDS])
     source = source.loc[source.GIDTR.isin(tracts)].copy()
-    if len(source) != 235 or source.GIDTR.duplicated().any():
+    if len(source) != 259 or source.GIDTR.duplicated().any():
         raise ValueError("The PDB file does not have exactly one row for each study tract")
     source = source.sort_values("GIDTR").reset_index(drop=True)
     source["Med_HHD_Inc_ACS_16_20"] = (

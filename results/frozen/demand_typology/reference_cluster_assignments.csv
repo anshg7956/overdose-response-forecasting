@@ -1,0 +1,260 @@
+GEOID,cluster,cluster_label,silhouette
+53033000101,4,Recurrent moderate / increasing demand,0.3733581188894396
+53033000102,3,Recurrent lower / declining demand,0.13868735811752628
+53033000201,2,Sparse / intermittent demand,0.410626951569159
+53033000202,4,Recurrent moderate / increasing demand,0.09596377024727958
+53033000300,4,Recurrent moderate / increasing demand,0.35193432657190105
+53033000402,2,Sparse / intermittent demand,0.42565992260879215
+53033000403,3,Recurrent lower / declining demand,0.3517600565514453
+53033000404,4,Recurrent moderate / increasing demand,0.3275168474521305
+53033000500,2,Sparse / intermittent demand,0.5487382282127619
+53033000601,2,Sparse / intermittent demand,0.35958536123598533
+53033000602,5,High-volume persistent demand,0.2890277905666756
+53033000700,3,Recurrent lower / declining demand,0.23048351082801388
+53033000800,2,Sparse / intermittent demand,0.5874611632355042
+53033000900,2,Sparse / intermittent demand,0.5492272459150114
+53033001000,1,No observed demand,1.0
+53033001100,2,Sparse / intermittent demand,0.30264087912215376
+53033001201,3,Recurrent lower / declining demand,0.32147320668618257
+53033001202,2,Sparse / intermittent demand,0.4262021740117687
+53033001300,5,High-volume persistent demand,0.34437971343590995
+53033001400,3,Recurrent lower / declining demand,0.4506945019139302
+53033001500,2,Sparse / intermittent demand,0.6190512821296134
+53033001600,2,Sparse / intermittent demand,0.4182383953765584
+53033001701,3,Recurrent lower / declining demand,0.3622494611051565
+53033001702,2,Sparse / intermittent demand,0.332211255215176
+53033001800,4,Recurrent moderate / increasing demand,0.20507033313720444
+53033001900,2,Sparse / intermittent demand,0.4521152146779857
+53033002000,2,Sparse / intermittent demand,0.26756993257789546
+53033002100,2,Sparse / intermittent demand,0.5492272459150114
+53033002200,2,Sparse / intermittent demand,0.601360947705186
+53033002400,1,No observed demand,1.0
+53033002500,1,No observed demand,1.0
+53033002600,3,Recurrent lower / declining demand,0.518532329880875
+53033002700,2,Sparse / intermittent demand,0.3841665335591851
+53033002800,3,Recurrent lower / declining demand,0.08999123992567178
+53033002900,2,Sparse / intermittent demand,0.5492272459150114
+53033003000,1,No observed demand,1.0
+53033003100,2,Sparse / intermittent demand,0.3841665335591851
+53033003201,2,Sparse / intermittent demand,0.601360947705186
+53033003202,2,Sparse / intermittent demand,0.5634259095095464
+53033003301,2,Sparse / intermittent demand,0.5492272459150114
+53033003302,2,Sparse / intermittent demand,0.5634259095095464
+53033003400,2,Sparse / intermittent demand,0.6124546924297319
+53033003500,2,Sparse / intermittent demand,0.5492272459150114
+53033003601,2,Sparse / intermittent demand,0.3622977004457565
+53033003602,4,Recurrent moderate / increasing demand,0.3718451350551027
+53033003800,1,No observed demand,1.0
+53033003900,2,Sparse / intermittent demand,0.601360947705186
+53033004000,2,Sparse / intermittent demand,0.3548512899028057
+53033004101,1,No observed demand,1.0
+53033004102,1,No observed demand,1.0
+53033004201,2,Sparse / intermittent demand,0.3841665335591851
+53033004202,1,No observed demand,1.0
+53033004301,2,Sparse / intermittent demand,0.4066406154233549
+53033004302,2,Sparse / intermittent demand,0.33040475125650964
+53033004401,4,Recurrent moderate / increasing demand,0.4409897598783182
+53033004402,4,Recurrent moderate / increasing demand,0.41906812419372175
+53033004500,2,Sparse / intermittent demand,0.5283700307420266
+53033004600,2,Sparse / intermittent demand,0.5492272459150114
+53033004701,4,Recurrent moderate / increasing demand,0.4351572174113416
+53033004702,3,Recurrent lower / declining demand,0.48282224788815237
+53033004703,5,High-volume persistent demand,0.10433011733598246
+53033004800,3,Recurrent lower / declining demand,0.518467178270371
+53033004901,2,Sparse / intermittent demand,0.29019848231740575
+53033004902,2,Sparse / intermittent demand,0.524918375332263
+53033005000,3,Recurrent lower / declining demand,0.35268054504549134
+53033005100,2,Sparse / intermittent demand,0.5283700307420266
+53033005201,3,Recurrent lower / declining demand,0.43893747667212013
+53033005202,4,Recurrent moderate / increasing demand,0.4837343419558902
+53033005304,1,No observed demand,1.0
+53033005305,3,Recurrent lower / declining demand,0.49269131516267634
+53033005306,5,High-volume persistent demand,0.32532333679724346
+53033005307,2,Sparse / intermittent demand,0.3622977004457565
+53033005401,2,Sparse / intermittent demand,0.4383778719012879
+53033005402,2,Sparse / intermittent demand,0.36259833876862296
+53033005600,2,Sparse / intermittent demand,0.5492272459150114
+53033005700,2,Sparse / intermittent demand,0.5200708933020021
+53033005801,2,Sparse / intermittent demand,0.37684318569252506
+53033005803,2,Sparse / intermittent demand,0.6124546924297319
+53033005804,3,Recurrent lower / declining demand,0.505714020965842
+53033005901,1,No observed demand,1.0
+53033005902,2,Sparse / intermittent demand,0.5492272459150114
+53033006000,2,Sparse / intermittent demand,0.3469524946813066
+53033006100,2,Sparse / intermittent demand,0.534306038660169
+53033006200,2,Sparse / intermittent demand,0.5768368919319338
+53033006300,1,No observed demand,1.0
+53033006400,2,Sparse / intermittent demand,0.6124546924297319
+53033006500,2,Sparse / intermittent demand,0.5963735085775604
+53033006600,2,Sparse / intermittent demand,0.1863314313961018
+53033006701,3,Recurrent lower / declining demand,0.33224958148360606
+53033006702,2,Sparse / intermittent demand,0.4648538979532648
+53033006703,2,Sparse / intermittent demand,0.6108218868170803
+53033006800,2,Sparse / intermittent demand,0.5492272459150114
+53033006900,2,Sparse / intermittent demand,0.601360947705186
+53033007001,2,Sparse / intermittent demand,0.5283700307420266
+53033007002,3,Recurrent lower / declining demand,0.5337182571076597
+53033007101,4,Recurrent moderate / increasing demand,0.4023997752200076
+53033007102,3,Recurrent lower / declining demand,0.42759870472161593
+53033007201,4,Recurrent moderate / increasing demand,0.2597860253203379
+53033007202,5,High-volume persistent demand,0.15678046930247672
+53033007203,3,Recurrent lower / declining demand,0.4426471731800241
+53033007301,4,Recurrent moderate / increasing demand,0.5020078022116791
+53033007302,4,Recurrent moderate / increasing demand,0.32719270023360464
+53033007303,2,Sparse / intermittent demand,0.30338972795654484
+53033007403,4,Recurrent moderate / increasing demand,0.4600624206854604
+53033007404,2,Sparse / intermittent demand,0.43124863926436857
+53033007405,3,Recurrent lower / declining demand,0.3717132799323379
+53033007406,4,Recurrent moderate / increasing demand,0.42623030238357684
+53033007501,5,High-volume persistent demand,0.009948386366809423
+53033007502,5,High-volume persistent demand,0.365308963252569
+53033007503,5,High-volume persistent demand,0.3384925581912713
+53033007600,3,Recurrent lower / declining demand,0.15363773712141687
+53033007700,4,Recurrent moderate / increasing demand,0.36477533305489174
+53033007800,2,Sparse / intermittent demand,0.6124546924297319
+53033007901,4,Recurrent moderate / increasing demand,0.5287967352472763
+53033007902,3,Recurrent lower / declining demand,0.06000782059757494
+53033008002,5,High-volume persistent demand,0.16466982778514147
+53033008003,5,High-volume persistent demand,0.409031715114472
+53033008004,2,Sparse / intermittent demand,0.2825312058065896
+53033008101,3,Recurrent lower / declining demand,0.32233073091951464
+53033008102,5,High-volume persistent demand,0.3507923872927449
+53033008200,5,High-volume persistent demand,0.13307776773386096
+53033008300,3,Recurrent lower / declining demand,0.5460171654595319
+53033008401,4,Recurrent moderate / increasing demand,0.20536636690637944
+53033008402,3,Recurrent lower / declining demand,0.35953961891278136
+53033008500,5,High-volume persistent demand,0.40137059261551394
+53033008600,5,High-volume persistent demand,0.13943283107842852
+53033008700,4,Recurrent moderate / increasing demand,0.042317336704558894
+53033008800,3,Recurrent lower / declining demand,0.2671391336813274
+53033008900,4,Recurrent moderate / increasing demand,0.43292112187477405
+53033009000,5,High-volume persistent demand,0.33330352242637235
+53033009100,5,High-volume persistent demand,0.43730958150738636
+53033009200,5,High-volume persistent demand,0.4048581455826415
+53033009300,5,High-volume persistent demand,0.4334409069366057
+53033009400,4,Recurrent moderate / increasing demand,0.06796294855231819
+53033009500,4,Recurrent moderate / increasing demand,0.09228787145035178
+53033009600,2,Sparse / intermittent demand,0.5623263705549262
+53033009701,2,Sparse / intermittent demand,0.5009260513303632
+53033009702,2,Sparse / intermittent demand,0.5634259095095464
+53033009801,2,Sparse / intermittent demand,0.5283700307420266
+53033009802,2,Sparse / intermittent demand,0.3008900734392071
+53033009900,4,Recurrent moderate / increasing demand,0.3212088261337239
+53033010001,4,Recurrent moderate / increasing demand,0.5034764155156458
+53033010002,2,Sparse / intermittent demand,0.3100353881218808
+53033010101,4,Recurrent moderate / increasing demand,0.4817613732038006
+53033010102,4,Recurrent moderate / increasing demand,0.10940489903807396
+53033010200,2,Sparse / intermittent demand,0.39520045899787914
+53033010301,2,Sparse / intermittent demand,0.534306038660169
+53033010302,2,Sparse / intermittent demand,0.3008900734392071
+53033010401,2,Sparse / intermittent demand,0.39369107065135533
+53033010402,2,Sparse / intermittent demand,0.5626689251920296
+53033010501,4,Recurrent moderate / increasing demand,0.43763659092056
+53033010502,4,Recurrent moderate / increasing demand,0.29047610348951836
+53033010601,2,Sparse / intermittent demand,0.3667789606643524
+53033010602,2,Sparse / intermittent demand,0.5731313768531979
+53033010701,3,Recurrent lower / declining demand,0.45361451216189097
+53033010702,2,Sparse / intermittent demand,0.4746210577623321
+53033010800,2,Sparse / intermittent demand,0.5785663600800103
+53033010900,3,Recurrent lower / declining demand,0.511449875290306
+53033011001,3,Recurrent lower / declining demand,0.5003763475641805
+53033011002,1,No observed demand,1.0
+53033011101,4,Recurrent moderate / increasing demand,0.17600296196185805
+53033011102,2,Sparse / intermittent demand,0.3841665335591851
+53033011200,2,Sparse / intermittent demand,0.46263971735600684
+53033011300,4,Recurrent moderate / increasing demand,0.04171864626363341
+53033011401,3,Recurrent lower / declining demand,0.31658007819268025
+53033011402,3,Recurrent lower / declining demand,0.1646823352544712
+53033011500,2,Sparse / intermittent demand,0.21578732465228348
+53033011601,2,Sparse / intermittent demand,0.5283700307420266
+53033011602,1,No observed demand,1.0
+53033011700,2,Sparse / intermittent demand,0.4874732608252447
+53033011801,4,Recurrent moderate / increasing demand,0.3632836476586758
+53033011802,3,Recurrent lower / declining demand,0.4444421781370843
+53033011901,2,Sparse / intermittent demand,0.6124546924297319
+53033011902,2,Sparse / intermittent demand,0.5487382282127619
+53033012000,2,Sparse / intermittent demand,0.438640696412538
+53033012100,1,No observed demand,1.0
+53033020100,1,No observed demand,1.0
+53033020200,1,No observed demand,1.0
+53033020301,1,No observed demand,1.0
+53033020302,1,No observed demand,1.0
+53033020401,1,No observed demand,1.0
+53033020402,1,No observed demand,1.0
+53033020500,1,No observed demand,1.0
+53033020600,1,No observed demand,1.0
+53033020700,1,No observed demand,1.0
+53033020800,1,No observed demand,1.0
+53033020900,2,Sparse / intermittent demand,0.6124546924297319
+53033021000,2,Sparse / intermittent demand,0.6193528142258765
+53033021100,2,Sparse / intermittent demand,0.5817194006041382
+53033021300,2,Sparse / intermittent demand,0.601360947705186
+53033021600,1,No observed demand,1.0
+53033021702,1,No observed demand,1.0
+53033022003,1,No observed demand,1.0
+53033022101,2,Sparse / intermittent demand,0.5731313768531979
+53033022402,2,Sparse / intermittent demand,0.5634259095095464
+53033022501,1,No observed demand,1.0
+53033022603,1,No observed demand,1.0
+53033022604,1,No observed demand,1.0
+53033022701,1,No observed demand,1.0
+53033022805,1,No observed demand,1.0
+53033023401,1,No observed demand,1.0
+53033023701,1,No observed demand,1.0
+53033023807,1,No observed demand,1.0
+53033023902,1,No observed demand,1.0
+53033024100,1,No observed demand,1.0
+53033024200,1,No observed demand,1.0
+53033024301,1,No observed demand,1.0
+53033024302,1,No observed demand,1.0
+53033024400,1,No observed demand,1.0
+53033024500,1,No observed demand,1.0
+53033024601,1,No observed demand,1.0
+53033024602,1,No observed demand,1.0
+53033024703,1,No observed demand,1.0
+53033025006,1,No observed demand,1.0
+53033025202,1,No observed demand,1.0
+53033025302,1,No observed demand,1.0
+53033025304,1,No observed demand,1.0
+53033026001,1,No observed demand,1.0
+53033026003,1,No observed demand,1.0
+53033026004,1,No observed demand,1.0
+53033026101,1,No observed demand,1.0
+53033026102,1,No observed demand,1.0
+53033026200,1,No observed demand,1.0
+53033026300,2,Sparse / intermittent demand,0.5634259095095464
+53033026400,1,No observed demand,1.0
+53033026500,2,Sparse / intermittent demand,0.35822826848283446
+53033026600,1,No observed demand,1.0
+53033026700,1,No observed demand,1.0
+53033026801,1,No observed demand,1.0
+53033026802,1,No observed demand,1.0
+53033027000,1,No observed demand,1.0
+53033027100,1,No observed demand,1.0
+53033027200,1,No observed demand,1.0
+53033027300,1,No observed demand,1.0
+53033027400,1,No observed demand,1.0
+53033027600,1,No observed demand,1.0
+53033027702,1,No observed demand,1.0
+53033027901,1,No observed demand,1.0
+53033027902,1,No observed demand,1.0
+53033028100,1,No observed demand,1.0
+53033028200,1,No observed demand,1.0
+53033028402,1,No observed demand,1.0
+53033028403,1,No observed demand,1.0
+53033028500,1,No observed demand,1.0
+53033028801,1,No observed demand,1.0
+53033028802,1,No observed demand,1.0
+53033028901,1,No observed demand,1.0
+53033029203,1,No observed demand,1.0
+53033029206,1,No observed demand,1.0
+53033029309,1,No observed demand,1.0
+53033029407,1,No observed demand,1.0
+53033030007,1,No observed demand,1.0
+53033030309,1,No observed demand,1.0
+53033031204,1,No observed demand,1.0
+53033031603,2,Sparse / intermittent demand,0.5492272459150114
+53033031909,1,No observed demand,1.0
+53033032219,1,No observed demand,1.0
+53033032323,1,No observed demand,1.0
+53033032330,1,No observed demand,1.0

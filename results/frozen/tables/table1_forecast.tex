@@ -1,0 +1,17 @@
+\begin{table}[htbp]
+\caption{Pooled rolling-origin performance across all 1,554 tract-month forecasts in the January--June 2026 holdout. The count-aware spatiotemporal XGBoost had the lowest MAE and RMSE and highest $R^2$; four-input XGBoost had the highest BPR@5; and the BPR-guided CARE-EBM had the highest BPR@10 and BPR@20. Both four-input models use the newly selected Fire and neighboring narcotics-crime features.}
+\label{tab:forecast}
+\centering
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Model & MAE & RMSE & $R^2$ & BPR@5 & BPR@10 & BPR@20 \\
+\midrule
+One-month persistence & 0.313 & 0.800 & 0.547 & 0.790 & 0.779 & 0.763 \\
+Three-month persistence & 0.298 & 0.705 & 0.648 & 0.856 & 0.831 & 0.783 \\
+Count-aware spatiotemporal XGBoost & \textbf{0.285} & \textbf{0.616} & \textbf{0.732} & 0.848 & 0.872 & 0.837 \\
+XGBoost regression (four inputs) & 0.339 & 0.706 & 0.647 & \textbf{0.869} & 0.859 & 0.837 \\
+Four-feature CARE-EBM & 0.364 & 0.669 & 0.683 & 0.854 & \textbf{0.890} & \textbf{0.844} \\
+\bottomrule
+\end{tabular}
+\end{table}

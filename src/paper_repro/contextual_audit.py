@@ -3,7 +3,7 @@
 
 Inference is performed at the tract level.  The six held-out months are first
 aggregated within tract, and permutations shuffle static tract labels rather
-than treating 1,410 tract-months as independent observations.
+than treating 1,554 tract-months as independent observations.
 """
 
 from __future__ import annotations
@@ -63,8 +63,8 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     if missing:
         raise ValueError(f"Prediction data missing fields: {sorted(missing)}")
     frame = frame[required].copy()
-    if len(frame) != 1_410 or frame.GEOID.nunique() != 235:
-        raise ValueError("Expected six origins for 235 tracts.")
+    if len(frame) != 1_554 or frame.GEOID.nunique() != 259:
+        raise ValueError("Expected six origins for 259 tracts.")
 
     acs_labels = pd.read_csv(ACS_LABELS, dtype={"GEOID": str})[
         ["GEOID", "reference_cluster_label"]
@@ -87,8 +87,8 @@ def load_data() -> tuple[pd.DataFrame, pd.DataFrame]:
     tract_data = acs_labels.merge(demand, on="GEOID", validate="one_to_one").merge(
         static, on="GEOID", validate="one_to_one"
     )
-    if len(tract_data) != 235 or tract_data.isna().any().any():
-        raise ValueError("Expected complete contextual data for all 235 tracts.")
+    if len(tract_data) != 259 or tract_data.isna().any().any():
+        raise ValueError("Expected complete contextual data for all 259 tracts.")
     return frame.sort_values(["month", "GEOID"]), tract_data
 
 

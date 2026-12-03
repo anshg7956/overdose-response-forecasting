@@ -83,7 +83,7 @@ def finish(fig, ax, cmap, norm, ticks, ticklabels, label, output):
 
 def panel_a(data):
     cmap = LinearSegmentedColormap.from_list("delta", ["#2166AC", "#F7F7F7", "#B2182B"], N=256)
-    norm = TwoSlopeNorm(vmin=-0.25, vcenter=0, vmax=0.07)
+    norm = TwoSlopeNorm(vmin=-0.20, vcenter=0, vmax=0.20)
     fig, ax = setup("A. Added point-forecast value")
     for row, demand in enumerate(DEMAND_ORDER):
         for col, acs in enumerate(ACS_ORDER):
@@ -97,7 +97,7 @@ def panel_a(data):
                 ax.text(col + 0.5, row + 0.36, f"ΔMAE: {v.delta_MAE:+.2f}", ha="center", va="center", fontsize=9.3, fontweight="bold", color=color)
                 ax.text(col + 0.5, row + 0.59, f"EBM: {v.EBM_MAE:.2f}", ha="center", va="center", fontsize=7.2, color=color)
                 ax.text(col + 0.5, row + 0.80, f"Persistence: {v.persistence_MAE:.2f}", ha="center", va="center", fontsize=7.2, color=color)
-    finish(fig, ax, cmap, norm, [-0.25, 0, 0.07], ["−0.25", "0", "+0.07"], "ΔMAE: EBM − Persistence (negative = EBM lower error)", OUT / "ebm_2026_panel_a_added_value.png")
+    finish(fig, ax, cmap, norm, [-0.20, 0, 0.20], ["−0.20", "0", "+0.20"], "ΔMAE: EBM − Persistence (negative = EBM lower error)", OUT / "ebm_2026_panel_a_added_value.png")
 
 
 def panel_b(data):
@@ -143,7 +143,7 @@ def panel_c(data):
             else:
                 ax.text(col + 0.5, row + 0.17, f"Gain: {v.recall_gain * 100:+.0f} pp", ha="center", va="center", fontsize=9.4, fontweight="bold", color=color)
                 ax.text(col + 0.5, row + 0.37, f"EBM: {v.ebm_recall * 100:.0f}% ({v.ebm_hits:.1f}/{v.actual_top10_appearances:.1f})", ha="center", va="center", fontsize=6.8, color=color)
-                ax.text(col + 0.5, row + 0.68, f"Persistence: {v.persistence_recall * 100:.0f}% ({v.persistence_hits:.1f}/{v.actual_top10_appearances:.1f})", ha="center", va="center", fontsize=6.2, color=color)
+                ax.text(col + 0.5, row + 0.68, f"Persistence: {v.persistence_recall * 100:.0f}% ({v.persistence_hits:.1f}/{v.actual_top10_appearances:.1f})", ha="center", va="center", fontsize=5.0, color=color)
     finish(fig, ax, cmap, norm, [-0.50, 0, 0.50], ["−50 pp", "0", "+50 pp"], "Recall gain: EBM − Persistence coverage; gray = <5 realized top-10 appearances", OUT / "ebm_2026_panel_b_top10_coverage.png")
 
 

@@ -1,4 +1,4 @@
-"""Chronological 2026 forecasts for the four models reported in Table 1.
+"""Chronological 2026 forecasts for the five models reported in Table 1.
 
 All outcome-derived features use completed prior months. ACS values and
 typology labels are deliberately absent from the forecasting data frame.
@@ -18,20 +18,21 @@ from sklearn.metrics import average_precision_score, mean_absolute_error, mean_s
 
 ROOT = Path(__file__).resolve().parents[2]
 COUNTS = ROOT / "data/derived/fire_tract_month.csv"
+SELECTED_PANEL = ROOT / "data/derived/bpr_candidate_panel_259_through_2026.csv"
 GEOMETRY = ROOT / "data/geometry/tl_2025_53_tract.shp"
 OUT = ROOT / "results/reproduced"
 TARGET = "fire_overdose_calls"
 FOUR = (
-    "recent_3mo_mean",
-    "neighbor_3mo_mean",
-    "prior_month_calls",
-    "momentum_3mo",
+    "fire_overdose_calls_mean_3mo",
+    "fire_overdose_calls_lag1",
+    "fire_overdose_calls_momentum_3mo",
+    "W_crime_narcotic_violations_includes_drug_equip_mean3",
 )
 LABELS = (
     "Recent 3-month mean",
-    "Neighbor 3-month mean",
     "Prior-month calls",
     "3-month momentum",
+    "Neighbor narcotics-crime mean",
 )
 EXPANDED = (
     "prior_month_calls", "lag2", "lag3", "lag6", "lag12",
@@ -48,7 +49,7 @@ def build_panel() -> pd.DataFrame:
     frame["date"] = pd.to_datetime(dict(year=frame.year, month=frame.month, day=1))
     dates = pd.date_range("2022-06-01", "2026-06-01", freq="MS")
     geoids = sorted(frame.GEOID.unique())
-    assert len(geoids) == 235
+    assert len(geoids) == 259
     expected = pd.MultiIndex.from_product([geoids, dates], names=["GEOID", "date"])
     assert len(frame) == len(expected) and not frame.duplicated(["GEOID", "date"]).any()
     frame = frame.set_index(["GEOID", "date"]).reindex(expected).reset_index()
@@ -79,7 +80,7 @@ def build_panel() -> pd.DataFrame:
     geometry = gpd.read_file(GEOMETRY)[["GEOID", "geometry"]]
     geometry["GEOID"] = geometry.GEOID.astype(str).str.zfill(11)
     geometry = geometry.loc[geometry.GEOID.isin(geoids)].sort_values("GEOID").reset_index(drop=True)
-    assert len(geometry) == 235
+    assert len(geometry) == 259
     weights = libpysal.weights.Queen.from_dataframe(
         geometry, ids=geometry.GEOID.tolist(), silence_warnings=True
     )
@@ -102,6 +103,16 @@ def build_panel() -> pd.DataFrame:
         spatial.append(part)
     frame = frame.merge(pd.concat(spatial, ignore_index=True), on=["GEOID", "date"], validate="one_to_one")
     frame = frame.rename(columns={"W_recent_3mo_mean": "neighbor_3mo_mean"})
+    selected = pd.read_csv(SELECTED_PANEL, dtype={"GEOID": str})
+    selected["date"] = pd.to_datetime(selected["date"])
+    assert len(selected) == len(frame) == 259 * 49
+    check = frame.merge(selected[["GEOID", "date", TARGET, *FOUR]], on=["GEOID", "date"],
+                        validate="one_to_one", suffixes=("", "_candidate"))
+    assert np.array_equal(check[TARGET].to_numpy(), check[f"{TARGET}_candidate"].to_numpy())
+    for generated, candidate in (("recent_3mo_mean", FOUR[0]),
+                                 ("prior_month_calls", FOUR[1])):
+        assert np.allclose(check[generated].to_numpy(), check[candidate].to_numpy(), atol=1e-12)
+    frame = check.drop(columns=[f"{TARGET}_candidate"])
     assert not frame[list(FOUR) + list(EXPANDED)].isna().any().any()
     return frame
 
@@ -137,32 +148,36 @@ def fit_forecasts(panel: pd.DataFrame) -> pd.DataFrame:
         origin = pd.Timestamp(2026, month, 1)
         train = panel.loc[panel.date < origin]
         test = panel.loc[panel.date == origin]
-        assert len(test) == 235 and train.date.max() < origin
+        assert len(test) == 259 and train.date.max() < origin
         record = test[["GEOID", "year", "month", "date", TARGET]].rename(columns={TARGET: "true_value"}).copy()
         record["one_month_persistence"] = test.prior_month_calls.to_numpy(float)
         record["three_month_persistence"] = test.recent_3mo_mean.to_numpy(float)
 
+        # Match the completed 2024 BPR-guided selection's held-out EBM fit order.
+        ebm_train = train.sort_values(["date", "GEOID"])
+        ebm_test = test.sort_values(["date", "GEOID"])
         ebm = ExplainableBoostingRegressor(
-            interactions=0, random_state=42, feature_names=list(LABELS)
+            interactions=0, random_state=42, feature_names=list(FOUR)
         )
-        ebm.fit(train.loc[:, FOUR].to_numpy(), train[TARGET].to_numpy())
+        ebm.fit(ebm_train.loc[:, FOUR].to_numpy(), ebm_train[TARGET].to_numpy())
         assert len(ebm.term_names_) == 4
-        raw = ebm.predict(test.loc[:, FOUR].to_numpy())
-        terms = ebm.eval_terms(test.loc[:, FOUR].to_numpy())
+        raw = ebm.predict(ebm_test.loc[:, FOUR].to_numpy())
+        terms = ebm.eval_terms(ebm_test.loc[:, FOUR].to_numpy())
         assert np.allclose(raw, float(np.asarray(ebm.intercept_).reshape(-1)[0]) + terms.sum(axis=1))
-        record["care_ebm_additive"] = np.maximum(raw, 0.0)
+        record["care_ebm_additive"] = pd.Series(np.maximum(raw, 0.0), index=ebm_test.GEOID).loc[test.GEOID].to_numpy()
 
         square = xgb.XGBRegressor(
             n_estimators=500, max_depth=3, learning_rate=0.05,
             subsample=0.8, colsample_bytree=0.8,
             random_state=42, objective="reg:squarederror", n_jobs=1,
         )
-        square.fit(train.loc[:, FOUR], train[TARGET])
-        record["xgboost_four_input"] = np.maximum(square.predict(test.loc[:, FOUR]), 0.0)
+        square.fit(ebm_train.loc[:, FOUR], ebm_train[TARGET])
+        square_pred = np.maximum(square.predict(ebm_test.loc[:, FOUR]), 0.0)
+        record["xgboost_four_input"] = pd.Series(square_pred, index=ebm_test.GEOID).loc[test.GEOID].to_numpy()
 
         poisson = xgb.XGBRegressor(
-            objective="count:poisson", n_estimators=400, max_depth=3,
-            learning_rate=0.05, min_child_weight=8,
+            objective="count:poisson", n_estimators=500, max_depth=3,
+            learning_rate=0.03, min_child_weight=8,
             subsample=0.85, colsample_bytree=0.85, reg_lambda=1.0,
             random_state=42, n_jobs=1,
         )

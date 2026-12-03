@@ -1,0 +1,18 @@
+\begin{table}[htbp]
+\caption{Public data sources used in the source analysis. Administrative records measure recorded agency activity and reporting and may differ from underlying incidence or need.}
+\centering
+\small
+\begin{tabular}{p{0.25\linewidth}p{0.27\linewidth}p{0.34\linewidth}}
+\toprule
+Source & Unit & Analytic role \\
+\midrule
+Seattle Real Time Fire 911 Calls & Dispatch event with date and coordinates & Outcome; prior overdose-response calls; candidate Fire-derived predictors \\
+SPD Crime Data & Reported offense with date and location & Selected neighboring lagged narcotics-crime predictor; other candidate crime indicators \\
+SPD Arrest Data & Arrest report with date/location/charge information & Candidate total/narcotics arrest summaries \\
+Municipal customer-service requests & Service request with date and location & Candidate contextual predictors; not retained in final CARE-EBM \\
+Unauthorized encampment reports & Service report with date and location & Candidate contextual predictors; not retained in final CARE-EBM \\
+2022 Census Planning Database (2016--2020 ACS 5-year estimates) & Census tract & Socioeconomic typology and tract profiles only \\
+2025 TIGER/Line geography & Census tract polygon & Spatial assignment, Queen neighbors, maps/audits \\
+\bottomrule
+\end{tabular}
+\end{table}

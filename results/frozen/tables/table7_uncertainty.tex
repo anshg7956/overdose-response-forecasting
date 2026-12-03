@@ -1,0 +1,16 @@
+\begin{table}[htbp]
+\caption{Paired forecast-origin uncertainty analysis comparing the CARE-EBM with three-month persistence on the January--June 2026 rolling-origin holdout. Differences are CARE-EBM minus persistence; negative RMSE differences and positive BPR differences favor CARE-EBM. The 95\% origin-resampling intervals and leave-one-origin-out ranges summarize stability across the six held-out months.}
+\label{tab:robustness}
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Metric & CARE-EBM $-$ 3mo avg & 95\% origin-resampling interval & Leave-one-origin-out range \\
+\midrule
+RMSE & $-0.036$ & [$-0.089$, $+0.018$] & [$-0.050$, $-0.011$] \\
+BPR@5 & $-0.3$ pp & [$-2.0$, $+1.6$] pp & [$-0.9$, $+0.3$] pp \\
+BPR@10 & $+5.9$ pp & [$+1.2$, $+12.0$] pp & [$+3.3$, $+7.1$] pp \\
+BPR@20 & $+6.1$ pp & [$+3.3$, $+9.4$] pp & [$+4.9$, $+7.2$] pp \\
+\bottomrule
+\end{tabular}
+\end{table}

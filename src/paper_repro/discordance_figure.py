@@ -62,8 +62,8 @@ def main() -> None:
     acs = pd.read_csv(ACS, dtype={"GEOID": str})[["GEOID", "reference_cluster_label"]]
     demand = pd.read_csv(DEMAND, dtype={"GEOID": str})[["GEOID", "cluster_label"]]
     merged = demand.merge(acs, on="GEOID", how="inner", validate="one_to_one")
-    if len(acs) != 235 or len(demand) != 235 or len(merged) != 235:
-        raise ValueError("Expected exactly 235 one-to-one matched operational tracts.")
+    if len(acs) != 259 or len(demand) != 259 or len(merged) != 259:
+        raise ValueError("Expected exactly 259 one-to-one matched operational tracts.")
     if set(merged["reference_cluster_label"]) != set(ACS_ORDER):
         raise ValueError("Unexpected ACS labels.")
     if set(merged["cluster_label"]) != set(DEMAND_ORDER):

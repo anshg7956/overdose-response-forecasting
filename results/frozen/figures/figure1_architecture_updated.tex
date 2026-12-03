@@ -1,0 +1,31 @@
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=4mm and 7mm,
+  box/.style={draw, rounded corners, align=center, inner sep=4pt, font=\small, minimum height=9mm},
+  smallbox/.style={draw, rounded corners, align=center, inner sep=3pt, font=\footnotesize, minimum height=8mm},
+  arrow/.style={-{Latex[length=2mm]}, line width=0.5pt}
+]
+\node[box] (admin) {Completed Fire history\\+ prior SPD crime};
+\node[box, right=of admin] (CARE-EBM) {4-feature additive\\CARE-EBM forecast};
+\node[box, right=of CARE-EBM] (rank) {Capacity-aware\\ranked review set};
+\node[box, right=of rank] (human) {Human review\\for supportive use};
+
+\draw[arrow] (admin) -- (CARE-EBM);
+\draw[arrow] (CARE-EBM) -- (rank);
+\draw[arrow] (rank) -- (human);
+
+\node[smallbox, below=10mm of admin] (acs) {ACS socioeconomic\\context};
+\node[smallbox, right=of acs] (traj) {Pre-holdout recorded-\\demand trajectories};
+\node[smallbox, right=of traj] (matrix) {Independent typologies\\+ discordance audit};
+
+\draw[arrow] (acs) -- (traj);
+\draw[arrow] (traj) -- (matrix);
+\draw[arrow] (matrix) -- (human);
+
+\node[smallbox, below=5mm of matrix, minimum width=43mm] (notpred) {Not inferred: incidence, residence,\\individual risk, need, or intervention effect};
+\draw[dashed, -{Latex[length=2mm]}] (matrix) -- (notpred);
+\end{tikzpicture}
+\caption{Decision-support architecture. Prediction, socioeconomic context, and human authority are intentionally separated. The CARE-EBM uses lagged Fire and SPD records to forecast response demand; the contextual layer audits how those forecasts and selections sit within longer-run demand and neighborhood structure rather than converting either axis into a single ``need'' score.}
+\label{fig:architecture}
+\end{figure}

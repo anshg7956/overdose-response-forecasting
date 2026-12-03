@@ -1,37 +1,42 @@
 # Data provenance and reconstruction
 
-## Recorded overdose-response outcome
+The repository commits compact tract-level extracts and frozen analysis results. It does not contain event-level Fire or SPD records or the full Census Planning Database. Source feeds may change after the dated July 24, 2026 snapshots used here. The hashes below identify the exact local public files used to construct the extracts.
 
-The outcome is monthly Seattle Fire dispatches in the three overdose response categories used by `scripts/prepare_fire_counts.py`, mapped by event location to 2025 TIGER/Line census tracts. The committed `data/derived/fire_tract_month.csv` contains 235 tracts × 49 months (June 2022–June 2026), or 11,515 tract-month rows. It was extracted from the final local analysis panel. Of these rows, 9,289 had a row in that merged source; 2,226 were absent and were set to zero in the complete panel. `observed_in_merged_source` records this distinction.
+| Source | Public link | Local snapshot SHA-256 |
+| --- | --- | --- |
+| Seattle Real Time Fire 911 Calls | [City of Seattle Fire](https://data.seattle.gov/Public-Safety/Seattle-Real-Time-Fire-911-Calls/kzjm-xkqj) | dc6a98206b0fa26987ef6feb86ececb77d93dd5e256a32dae4c2d15402044112 |
+| SPD Arrest Data | [City of Seattle arrests](https://data.seattle.gov/Public-Safety/SPD-Arrest-Data/9bjs-7a7w) | 59793f6f1200d33125aa33c971ced902601f1acaa8e38ccd94e0708351824905 |
+| SPD Crime Data: 2008–Present | [City of Seattle crime](https://data.seattle.gov/Public-Safety/SPD-Crime-Data-2008-Present/tazs-3rd5) | 144a2096b484671bc1aeb630a12a31fd5b6ef8d4b25f52746bbcd3abbe3185db |
+| 2022 Census Planning Database, tract CSV | [Official Census file](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) | 9ac193bb9194a40ac703df4df02229973014b10a519f5cffade8b857b6f4da70 |
+| 2025 TIGER/Line Washington tract shapefile | [Official Census ZIP](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip) | Committed .shp: 4b820e9bb21b5567460729cbb8974bf0fda8aca9ff88339fc0b526dbf5f01ea4 |
 
-The matching raw public snapshot on the researcher's machine was `Seattle_Real_Time_Fire_911_Calls_20260724.csv` (SHA-256 `dc6a98206b0fa26987ef6feb86ececb77d93dd5e256a32dae4c2d15402044112`). Rebuilding with `scripts/prepare_fire_counts.py` produced 6,488 included dispatches and exactly the same 11,515 monthly counts, including all completed months in the study period. This verifies the aggregate counts for that snapshot. The raw event-level file is not committed. A current download from the [Seattle Fire public dataset](https://data.seattle.gov/d/kzjm-xkqj) may differ as the feed is updated.
+## Fire outcome
 
-To check a local copy of that snapshot:
+The outcome combines three Seattle Fire dispatch categories: Medic Response- Overdose, BC Med Response Overdose, and Medic Response- Overdose 14. Events in the dated snapshot were screened for valid date and coordinates, assigned by point-in-polygon to 2025 Census tracts, and aggregated by tract and month. The committed [fire_tract_month.csv](../data/derived/fire_tract_month.csv) contains **259 tracts × 49 months** (June 2022–June 2026), or 12,691 rows. Rebuilding from the dated Fire snapshot with [prepare_fire_counts.py](../scripts/prepare_fire_counts.py) reproduced every count exactly: **6,734** included dispatches during July 2022–June 2026. The file's SHA-256 is 5d7c6faf43380f1f516959bdb28f6a18b269dc2274a19b6f6f17854d7ea23966.
 
-```bash
-PYTHONPATH=src python scripts/prepare_fire_counts.py /path/to/Seattle_Real_Time_Fire_911_Calls_20260724.csv
-```
+    python scripts/prepare_fire_counts.py /path/to/Seattle_Real_Time_Fire_911_Calls_20260724.csv
 
-`data/geometry/` holds the five core files from the [2025 Washington census tract TIGER/Line release](https://www2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_53_tract.zip). The shapefile's SHA-256 is `4b820e9bb21b5567460729cbb8974bf0fda8aca9ff88339fc0b526dbf5f01ea4`. The analyses use only the 235-tract operational footprint.
+The observed_in_merged_source column records whether an earlier sparse merged file had a row. Its absence is **not** evidence of zero population or a true zero in Fire events. The dated raw Fire snapshot, not that sparse merge, verified the committed monthly Fire counts.
 
-The 261-tract Fire-service universe and historical exclusions are recorded in `data/derived/study_area_tracts.csv`. [STUDY_AREA.md](STUDY_AREA.md) explains why the original “zero population” label for 24 excluded tracts does not agree with the official Census data. `scripts/build_study_area_ledger.py` can rebuild this ledger from the dated Fire snapshot and official 2022 PDB.
+## SPD crime and arrest candidates
 
-## Socioeconomic context
+The two SPD event files were assigned to the same 259 tract geometry. The committed [2024 selection panel](../data/derived/candidate_panel_259.csv) contains 259 × 43 months through December 2025; the [extended panel](../data/derived/bpr_candidate_panel_259_through_2026.csv) contains 259 × 49 months through June 2026. All pre-2026 extended rows match the strict selection panel. Their SHA-256 values are 1ef621e01f76f7989c4cd99dc351df4af378a8292c02c8f0fdfb85e2f423c026 and f62d2233ef7cd7be7ef3944adece9330793171b5b940922b6d65319ba61343f5, respectively.
 
-The seven socioeconomic indicators came from the **2022 Census Planning Database**, which contains **2016–2020 ACS five-year estimates**, as stated in the camera-ready paper and confirmed by the author. The [official 2022 Planning Database page](https://www.census.gov/topics/research/guidance/planning-databases/2022.html) documents that release.
+The selected spatial feature is constructed as follows: count reported SPD narcotics violations, including drug equipment, by tract and month; apply log(1 + count) to each of the previous **three completed months**; average those transformed values within each tract; then take the row-standardized Queen-neighbor average on the 259-tract graph. It is not an overdose-response spatial lag. The three selected Fire features are likewise based on prior completed months. [build_candidate_panel.py](../scripts/feature_selection/build_candidate_panel.py) can rebuild both panels from matching dated SPD snapshots and the committed Fire aggregate. Both 11,137-row and 12,691-row outputs were checked against the committed panels.
 
-The committed `data/derived/acs_context_tract.csv` is a compact extract of the final-workflow values for the 235 study tracts: seven clustering indicators plus non-Hispanic Black share for the audit. These values regenerate the paper's assignments and audit results. See [the derived-data dictionary](../data/derived/README.md) for columns and units.
+    python scripts/feature_selection/build_candidate_panel.py --arrests /path/to/SPD_Arrest_Data_20260724.csv --crime /path/to/SPD_Crime_Data__2008-Present_20260724.csv --verify-committed
+    python scripts/feature_selection/build_candidate_panel.py --arrests /path/to/SPD_Arrest_Data_20260724.csv --crime /path/to/SPD_Crime_Data__2008-Present_20260724.csv --through-2026 --verify-committed
 
-The full [official 2022 tract CSV](https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv) has SHA-256 `9ac193bb9194a40ac703df4df02229973014b10a519f5cffade8b857b6f4da70` and 85,395 data rows. `scripts/prepare_acs_context.py` reads the eight `_ACS_16_20` fields, converts median household income from dollars to thousands, filters the 235 study tracts, and verifies every value against the committed extract. All eight fields matched exactly for all 235 tracts. The full source file is not committed because the study-specific extract and this reconstruction script are sufficient for the paper analysis.
+SPD crime counts measure **reported administrative activity**. Reporting, approval, classification, and policing practices can affect them. These files are dated snapshots, not historical month-end archives; the retrospective feature construction uses record dates, but cannot establish that every record had the same form at each historical forecast origin. A prospective use would require timestamped feed snapshots and latency monitoring.
 
-```bash
-curl --fail --location --output pdb2022tr.csv \
-  https://www2.census.gov/adrm/PDB/2022/pdb2022tr.csv
-python scripts/prepare_acs_context.py pdb2022tr.csv
-```
+## Census context and geography
 
-The committed compact context file's SHA-256 is `b651263ec9f092b17d49de7d6b4b4efff529093b1e256809d9b4e1cb1a691e2c`.
+The official **2022 PDB** supplies selected **2016–2020 ACS five-year estimates**, as stated in the paper. The committed [acs_context_tract.csv](../data/derived/acs_context_tract.csv) has eight fields for each of the 259 study tracts: seven typology indicators and non-Hispanic Black share for direct auditing. Every value was checked against the official tract CSV, including conversion of median household income to thousands of dollars. The derived file's SHA-256 is aa3f09b27ddf818ede575047de0ae520bdba11577c51bfec7e1a5f7707dd3e19. The full roughly 174 MB PDB source file is linked above, not copied into the repository.
 
-## Reproducibility boundary
+    python scripts/prepare_acs_context.py /path/to/pdb2022tr.csv
 
-The committed derived panel is enough to reproduce the paper's final model comparison, typologies, their candidate cluster-count comparisons, uncertainty analysis, and contextual audit. It does not recreate every upstream data-quality decision from a fresh live feed. The 2025 Poisson tuning is rerun from the included panel. The earlier decision process that selected CARE-EBM's four features is described in the paper but is not independently rerun by this release; see [REPRODUCIBILITY_LIMITS.md](REPRODUCIBILITY_LIMITS.md).
+The included 2025 TIGER/Line shape provides tract polygons and Queen adjacency. The ACS indicators and typology assignments are **not** predictors in the forecast model.
+
+## Boundary of reproduction
+
+The committed aggregate and candidate panels are sufficient to rerun the selected 2024 feature search, all 2026 model comparisons, typologies, audits, and figures without re-downloading event-level records. A fresh public download may not be hash-identical to the dated snapshots. The revised feature choice is retrospective after the original 2026 paper results were seen; see [feature selection](FEATURE_SELECTION.md) and [reproducibility limits](REPRODUCIBILITY_LIMITS.md).
