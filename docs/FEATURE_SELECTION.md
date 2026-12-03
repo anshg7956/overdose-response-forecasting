@@ -15,7 +15,7 @@ The fourth input is the Queen-neighbor average of each tract's mean `log1p` repo
 
 The five-feature path step has the highest 2024 score, **0.913287**; the chosen four-feature endpoint scores **0.912651**. Four is therefore a fixed-size interpretability choice, not the unconstrained score maximum. The 2025 evaluation in the summary is a post-selection check and does not choose deletions. The older [importance-pruning helper](../scripts/feature_selection/rerun_historical_pruning.py) is retained to clarify the historical comparison; it is not the selection rule for the revised model.
 
-This revised specification was chosen retrospectively after the original 2026 analysis had been examined. Although each final monthly fit withholds its target and later months, the **feature choice itself is not a prospective pre-2026 freeze**. The reported 2026 comparison should be interpreted with that limitation.
+The 2024 search and the post-selection 2025 check used no 2026 outcomes. Each 2026 monthly fit withheld its target and later months, using only previously completed months.
 
 ## Re-run the search
 

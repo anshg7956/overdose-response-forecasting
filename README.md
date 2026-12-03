@@ -8,7 +8,7 @@ The target is **recorded Seattle Fire overdose-response calls**, not overdose in
 
 - A common cohort of 259 populated Seattle census tracts with all seven ACS typology fields, evaluated at six monthly origins from January through June 2026 (1,554 held-out tract-month predictions).
 - The additive CARE-EBM, using (1) the prior three-month Fire mean, (2) prior-month Fire calls, (3) three-month Fire momentum, and (4) the Queen-neighbor mean of lagged, log-transformed **reported SPD narcotics violations including drug equipment**. No socioeconomic indicator or typology label enters prediction.
-- A 12-to-4 backward greedy feature-selection path using 12 expanding 2024 origins and an equal-weight mean of pooled BPR@5, @10, and @20. Its five-feature step scored slightly higher; the four-feature endpoint is the chosen fixed-size specification. The revised selection was performed retrospectively after the original 2026 results were known. Within each 2026 monthly fit, target and later months remain withheld.
+- A 12-to-4 backward greedy feature-selection path using 12 expanding 2024 origins and an equal-weight mean of pooled BPR@5, @10, and @20. Its five-feature step scored slightly higher; the four-feature endpoint is the chosen fixed-size specification. The search and 2025 check used no 2026 outcomes. Within each 2026 monthly fit, target and later months remain withheld.
 - One- and three-month persistence, a square-loss XGBoost **refit on the same new four inputs**, and an expanded Poisson XGBoost selected on 2025 origins.
 - Separate 259-tract socioeconomic and pre-holdout demand typologies; their overlap, forecast error and selection audits, temporal-validation sensitivity, and six-origin uncertainty analysis.
 

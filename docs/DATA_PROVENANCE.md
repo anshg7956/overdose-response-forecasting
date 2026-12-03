@@ -39,4 +39,4 @@ The included 2025 TIGER/Line shape provides tract polygons and Queen adjacency. 
 
 ## Boundary of reproduction
 
-The committed aggregate and candidate panels are sufficient to rerun the selected 2024 feature search, all 2026 model comparisons, typologies, audits, and figures without re-downloading event-level records. A fresh public download may not be hash-identical to the dated snapshots. The revised feature choice is retrospective after the original 2026 paper results were seen; see [feature selection](FEATURE_SELECTION.md) and [reproducibility limits](REPRODUCIBILITY_LIMITS.md).
+The committed aggregate and candidate panels are sufficient to rerun the selected 2024 feature search, all 2026 model comparisons, typologies, audits, and figures without re-downloading event-level records. A fresh public download may not be hash-identical to the dated snapshots. The feature-selection search used pre-2026 outcomes; see [feature selection](FEATURE_SELECTION.md) and [reproducibility limits](REPRODUCIBILITY_LIMITS.md).

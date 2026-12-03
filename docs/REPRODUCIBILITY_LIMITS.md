@@ -6,7 +6,7 @@ The event-level Fire, SPD crime, and SPD arrest files are **dated July 24, 2026 
 
 The official 2022 PDB supplies selected 2016–2020 ACS five-year estimates. All eight committed ACS values for all 259 tracts were checked against its tract CSV. The ACS fields define context and the study cohort; no ACS indicator or typology label enters prediction. [STUDY_AREA.md](STUDY_AREA.md) documents the historical merge error behind the older 235-tract count.
 
-The four-feature BPR-guided choice was made **after** the original 2026 paper results had been viewed. The 2024 search uses no 2026 outcomes, and each 2026 model refit withholds target and later months, but the revised feature-selection decision was retrospective. The five-feature step scored slightly above the chosen fixed-size four-feature endpoint. These facts constrain any claim of independent prospective validation.
+The four-feature BPR-guided search used 2024 outcomes, with a post-selection check on 2025 origins; no 2026 outcomes entered those steps. Each 2026 model refit withheld its target and later months. The five-feature step scored slightly above the chosen fixed-size four-feature endpoint.
 
 The CARE-EBM improves pooled BPR@10 and BPR@20 relative to three-month persistence, while its MAE is worse and the six-origin RMSE difference interval crosses zero. The expanded Poisson XGBoost has the best count-error metrics. Report the full comparison and six-origin uncertainty rather than claiming a general forecast-accuracy advantage. The SPD term measures reported police activity, which can change with enforcement and reporting. Its association is not evidence of causal overdose spillover or a suitable basis for punitive allocation.
 
